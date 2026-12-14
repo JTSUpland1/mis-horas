@@ -1,0 +1,9 @@
+{
+  "name": "mis-horas",
+  "main": "worker.js",
+  "compatibility_date": "2024-11-01",
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "mis-horas", "database_id": "20a5f0e3-8d7d-4c4f-8c17-e86d51398b77" }
+  ]
+}
