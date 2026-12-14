@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis Horas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2e7d32">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mis Horas">
+<style>
+   
+  :root {
+    --bg: #f3f5f1; --card: #ffffff; --ink: #1d261d; --muted: #667066; --line: #dbe1d9;
+    --green: #2e7d32; --green-soft: #e4f3e5; --orange: #b85600; --orange-soft: #fdebd6;
+    --blue: #1f5fa8; --red: #b3261e; --red-soft: #fbe4e2; --field: #ffffff; --field-line: #b6c0b4;
+    --on-green: #ffffff; --head: #e9eee7; --demo-bg: #fff6d6; --demo-line: #ecd98a;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #141a15; --card: #1d251e; --ink: #e8eee6; --muted: #9aa69a; --line: #2f3a30;
+    --green: #3f9a45; --green-soft: #1f3522; --orange: #f0a35a; --orange-soft: #3a2a18;
+    --blue: #7fb2ec; --red: #f2928a; --red-soft: #3a1f1d; --field: #232c24; --field-line: #435044;
+    --head: #253026; --demo-bg: #3a3415; --demo-line: #5c5320; color-scheme: dark; } }
+  :root[data-theme="dark"] {
+    --bg: #141a15; --card: #1d251e; --ink: #e8eee6; --muted: #9aa69a; --line: #2f3a30;
+    --green: #3f9a45; --green-soft: #1f3522; --orange: #f0a35a; --orange-soft: #3a2a18;
+    --blue: #7fb2ec; --red: #f2928a; --red-soft: #3a1f1d; --field: #232c24; --field-line: #435044;
+    --head: #253026; --demo-bg: #3a3415; --demo-line: #5c5320; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 18px/1.4 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 16px 16px 48px; }
+  body.owner .wrap { max-width: 980px; }
+  h2 { margin: 4px 0 14px; font-size: 26px; text-wrap: balance; }
+  h3 { margin: 0 0 10px; font-size: 20px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 6px 0 20px; }
+  .hello { font-size: 24px; font-weight: 800; }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .lang { border: 1px solid var(--line); background: var(--field); border-radius: 999px; padding: 8px 14px;
+    font-size: 15px; color: var(--ink); cursor: pointer; }
+  .big { display: block; width: 100%; border: 0; border-radius: 18px; padding: 24px 20px; font-size: 24px;
+    font-weight: 800; margin-bottom: 16px; text-align: left; cursor: pointer; font-family: inherit; }
+  .big small { display: block; font-size: 16px; font-weight: 500; opacity: .85; margin-top: 4px; }
+  .add { background: var(--green); color: var(--on-green); }
+  .view { background: var(--card); color: var(--ink); border: 2px solid var(--line); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 16px; }
+  label { display: block; font-weight: 700; margin: 16px 0 6px; }
+  .card > label:first-child { margin-top: 0; }
+  .opt { font-weight: 400; color: var(--muted); font-size: 15px; }
+  input, select, textarea { width: 100%; font: inherit; padding: 13px 12px; border: 1px solid var(--field-line);
+    border-radius: 12px; background: var(--field); color: var(--ink); -webkit-appearance: none; appearance: none; }
+  select { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 36px; }
+  textarea { min-height: 96px; resize: vertical; }
+  input[type=checkbox] { width: 24px; height: 24px; padding: 0; -webkit-appearance: checkbox; appearance: checkbox; flex: none; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; min-width: 0; }
+  .btn { display: block; width: 100%; border: 0; border-radius: 14px; padding: 18px; font: inherit; font-size: 21px;
+    font-weight: 800; background: var(--green); color: var(--on-green); margin-top: 16px; cursor: pointer; }
+  .btn.secondary { background: var(--card); color: var(--ink); border: 2px solid var(--line); }
+  .btn.danger { background: var(--red); color: var(--on-green); }
+  .btn:disabled { opacity: .6; }
+  .back { background: none; border: 0; font: inherit; color: var(--blue); padding: 6px 0; margin-bottom: 6px; cursor: pointer; }
+  .err { color: var(--red); font-weight: 700; margin-top: 12px; }
+  .okmsg { color: var(--green); font-weight: 700; margin: 0 0 12px; }
+  .warn { background: var(--orange-soft); border-radius: 12px; padding: 14px; margin-top: 14px; }
+  .warn p { margin: 0 0 8px; font-weight: 700; color: var(--orange); }
+  .done { text-align: center; padding: 30px 16px; }
+  .check { width: 76px; height: 76px; border-radius: 50%; background: var(--green); color: var(--on-green);
+    font-size: 42px; line-height: 76px; margin: 0 auto 10px; }
+  .done p { margin: 6px 0; }
+  .muted { color: var(--muted); }
+  .period { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .arrow { flex: 0 0 50px; height: 50px; border: 1px solid var(--line); background: var(--card); border-radius: 12px;
+    font-size: 24px; color: var(--ink); cursor: pointer; }
+  .arrow:disabled { opacity: .25; }
+  .ptitle { text-align: center; font-weight: 800; }
+  .ptitle small { display: block; font-weight: 500; color: var(--muted); font-size: 15px; }
+  .total { text-align: center; font-size: 42px; font-weight: 800; line-height: 1.1; }
+  .total small { display: block; font-size: 15px; font-weight: 500; color: var(--muted); margin-top: 4px; }
+  .day { border-top: 1px solid var(--line); padding: 13px 0; }
+  .day:first-child { border-top: 0; padding-top: 2px; }
+  .dayhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; }
+  .today { font-weight: 500; color: var(--blue); font-size: 15px; }
+  .badge { border-radius: 999px; padding: 4px 12px; font-weight: 800; font-size: 16px; white-space: nowrap; }
+  .ok { background: var(--green-soft); color: var(--green); }
+  .miss { background: var(--orange-soft); color: var(--orange); }
+  .future { color: var(--muted); font-weight: 500; }
+  .entry { background: var(--bg); border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 16px; }
+  .entry b { display: block; }
+  .loading { text-align: center; color: var(--muted); padding: 40px 0; }
+  .demo { background: var(--demo-bg); border: 1px solid var(--demo-line); border-radius: 10px; padding: 8px 12px; font-size: 14px; margin-bottom: 8px; }
+  .login { text-align: center; padding-top: 24px; }
+  .login h1 { font-size: 34px; margin: 8px 0 4px; }
+  .login .pin { font-size: 34px; letter-spacing: 12px; text-align: center; padding: 16px; margin-top: 18px; }
+  .check-row { display: flex; align-items: center; gap: 10px; font-weight: 500; margin-top: 16px; }
+  .login .check-row { justify-content: center; }
+  .logout { background: none; border: 0; font: inherit; font-size: 16px; color: var(--blue); margin-top: 18px; cursor: pointer; }
+
+   
+  body.owner { font-size: 16px; }
+  .snapline { font-size: 13px; color: var(--muted); margin: -10px 0 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .snapline button { font: inherit; font-size: 13px; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px 18px; padding: 0 16px 4px; scrollbar-width: none; }
+  .tab { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px;
+    padding: 10px 16px; font: inherit; font-weight: 700; cursor: pointer; }
+  .tab.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+  .stat b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 14px; color: var(--muted); }
+  .stat.alert b { color: var(--orange); }
+  .tablewrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+  table.grid { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  .grid th, .grid td { padding: 10px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  .grid th { background: var(--head); font-size: 13px; font-weight: 700; }
+  .grid .l { text-align: left; }
+  .grid tr:last-child td { border-bottom: 0; }
+  .grid td.ok { background: var(--green-soft); color: var(--ink); }
+  .grid td.miss { background: var(--orange-soft); color: var(--orange); text-align: center; }
+  .grid td.fut { color: var(--muted); }
+  .grid td.over { color: var(--orange); font-weight: 800; }
+  .grid tfoot td { font-weight: 800; background: var(--head); }
+  .grid tr.emp td { font-weight: 800; background: var(--head); }
+  .grid td.sub { padding-left: 26px; color: var(--muted); }
+  .grid td.z { color: var(--muted); opacity: .6; }
+  .grid .hl { box-shadow: inset 0 0 0 999px var(--green-soft); }
+  .grid .stick { position: sticky; left: 0; z-index: 1; background: var(--card); }
+  .grid tr.emp .stick, .grid th.stick, .grid tfoot .stick { background: var(--head); }
+  .chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .grid.tight th, .grid.tight td { padding: 8px 7px; }
+  .grid.tight td.sub { padding-left: 22px; }
+  .linkbtn { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--blue); cursor: pointer; text-align: left; }
+  .note { font-size: 14px; color: var(--muted); margin: 10px 2px 0; }
+  .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 12px; align-items: end; }
+  .filters label { margin: 0 0 4px; font-size: 14px; }
+  .filters input, .filters select { padding: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .chip { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+  .sbtn { border: 0; border-radius: 10px; padding: 10px 16px; font: inherit; font-weight: 700; background: var(--green); color: var(--on-green); cursor: pointer; }
+  .sbtn.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+  .sbtn.red { background: var(--red-soft); color: var(--red); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 0 0 12px; }
+  .bar { height: 10px; background: var(--green); border-radius: 5px; min-width: 2px; }
+  .barcell { width: 40%; min-width: 90px; }
+  .ecard { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+  .ehead { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .ecard dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 8px 0 0; font-size: 15px; }
+  .ecard dt { color: var(--muted); }
+  .ecard dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .eact { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .qrow { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--line); }
+  .qrow:first-child { border-top: 0; }
+  .qmain { min-width: 0; }
+  .qmeta { font-size: 14px; color: var(--muted); margin-top: 2px; }
+  .qbtns { display: flex; gap: 6px; flex: none; }
+  .ibtn { width: 40px; height: 40px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 10px; font: inherit; cursor: pointer; }
+  .ibtn:disabled { opacity: .3; }
+  .pill { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 13px; font-weight: 700; margin-left: 6px; }
+  .pill.off { background: var(--head); color: var(--muted); }
+  .pill.own { background: var(--green-soft); color: var(--green); }
+  .fixed { font-size: 15px; color: var(--muted); }
+  .formcard { max-width: 560px; }
+  .multi { display: grid; gap: 2px; border: 1px solid var(--field-line); border-radius: 12px; padding: 4px 12px; background: var(--field); }
+  .multi .check-row { margin: 0; padding: 9px 0; font-weight: 500; border-top: 1px solid var(--line); }
+  .multi .check-row:first-child { border-top: 0; }
+  .qhint { font-weight: 400; font-size: 15px; color: var(--muted); margin: -2px 0 6px; }
+  .other-in { margin-top: 8px; border-color: var(--orange); }
+  .combo { position: relative; }
+  .combo-list { border: 1px solid var(--field-line); border-radius: 12px; margin-top: 6px; max-height: 260px; overflow-y: auto; background: var(--field); }
+  .combo-opt { display: block; width: 100%; text-align: left; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); font: inherit; padding: 12px; cursor: pointer; }
+  .combo-opt:first-child { border-top: 0; }
+  .combo-opt:hover, .combo-opt:focus { background: var(--green-soft); }
+  .combo-none { padding: 12px; color: var(--muted); font-size: 15px; }
+  .multi-search { margin-bottom: 6px; }
+  .clsrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+  .clsrow:first-child { border-top: 0; }
+  .clsrow span { min-width: 0; overflow-wrap: anywhere; }
+  .bjob { background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 10px; }
+  .bjob > summary { list-style: none; cursor: pointer; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .bjob > summary::-webkit-details-marker { display: none; }
+  .bjob > summary b { font-size: 18px; }
+  .bjob > summary .muted { font-size: 14px; }
+  .bjob[open] > summary { border-bottom: 1px solid var(--line); }
+  .bjob .inner { padding: 12px 14px; }
+  .grid td.wrap { white-space: normal; min-width: 180px; text-align: left; }
+  .mats { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+  .mat { background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 14px; }
+  .clsrow select { width: auto; min-width: 150px; padding: 8px 32px 8px 10px; }
+  .whobox { border: 1px solid var(--line); border-radius: 12px; padding: 4px 14px 14px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+ 
+const T = {
+  es: {
+    other: 'English', hello: 'Hola', addTitle: 'Agregar horas', addSub: 'Registrar un día de trabajo',
+    viewTitle: 'Mis horas', viewSub: 'Ver lo que ya envié', back: '‹ Inicio',
+    date: '¿Cuál es la fecha del trabajo que está registrando?', optional: '(opcional)', hours: 'Horas', minutes: 'Minutos', howLong: '¿Cuánto tiempo trabajó?', yes: 'Sí', no: 'No',
+    choose: 'Elegir…', send: 'Enviar', sending: 'Enviando…',
+    qPending: 'Esperando enviarse: {n}. Se enviará solo cuando haya señal.', qFailed: 'Este registro NO se guardó:',
+    qDismiss: 'Entendido', qOffline: 'Sin señal: se enviará solo cuando haya internet. No borre la app.',
+    qResend: 'Revise los datos y envíelo otra vez.',
+    search: 'Escriba para buscar…', noMatch: 'Sin resultados. Si no está en la lista, elija "Otro".',
+    otherPhOpt: 'Escriba qué fue "Otro" (opcional)',
+    changeDate: 'Cambiar fecha', newDate: 'Fecha correcta', cancel: 'Cancelar', dateSaved: '¡Listo! La fecha se cambió.',
+    datePaid: 'Esa semana ya se pagó. Pídale a su jefe que la cambie.',
+    otherPh: 'Escriba qué fue "Otro"', otherMissing: 'Escriba qué fue "Otro" en: ',
+    overDay: 'No puede pasar de 12 horas en un día.', overDayUsed: 'No puede pasar de 12 horas en un día. Ya tiene {used} registradas ese día.',
+    errRequired: 'Falta llenar: ', errTime: 'Ponga las horas trabajadas.', errFuture: 'La fecha no puede ser en el futuro.',
+    dupTitle: 'Ya envió horas para este día:', dupAsk: '¿Enviar otro registro para el mismo día?',
+    dupYes: 'Sí, enviar otro', dupNo: 'No, cancelar',
+    sent: '¡Enviado!', weekTotal: 'Total de esta semana', addAnother: 'Agregar otro día', seeHours: 'Ver mis horas',
+    payday: 'Se paga el', hoursWeek: 'horas esta semana', noHours: 'Sin horas', todayLbl: 'hoy',
+    loading: 'Cargando…', error: 'Algo salió mal. Revise su internet e intente otra vez.',
+    demo: 'Vista previa con datos de ejemplo. Nada se guarda. Empleado: 1234 · Dueño: 123456',
+    appName: 'Mis Horas', enterPin: 'Escriba su código', enter: 'Entrar', remember: 'Recordarme en este teléfono',
+    changePin: 'Cambiar mi código', newPin: 'Nuevo código (4 a 6 números)', newPin2: 'Escriba el nuevo código otra vez', save: 'Guardar',
+    pinFormat: 'El código debe tener de 4 a 6 números.', pinWeak: 'Ese código es muy fácil de adivinar (como 1111 o 1234). Elija otro.',
+    pinTaken: 'No se puede usar ese código. Elija otro.', pinMismatch: 'Los dos códigos no son iguales.', pinSaved: '¡Listo! Su nuevo código ya funciona.',
+    pinTip: 'Escoja números que usted recuerde y no se los diga a nadie.',
+    badPin: 'Código incorrecto. Intente otra vez.', dupPin: 'Este código lo tiene otra persona. Pídale a su jefe un código nuevo.', locked: 'Demasiados intentos. Espere 10 minutos.', logout: 'Salir',
+    days: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'],
+    daysLong: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
+    months: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+  },
+  en: {
+    other: 'Español', hello: 'Hi', addTitle: 'Add hours', addSub: 'Log a day of work',
+    viewTitle: 'My hours', viewSub: 'See what I already sent', back: '‹ Home',
+    date: 'What is the date of the task you are entering?', optional: '(optional)', hours: 'Hours', minutes: 'Minutes', howLong: 'How long did you work?', yes: 'Yes', no: 'No',
+    choose: 'Choose…', send: 'Submit', sending: 'Sending…',
+    qPending: 'Waiting to send: {n}. It will send on its own when there is signal.', qFailed: 'This entry was NOT saved:',
+    qDismiss: 'OK', qOffline: 'No signal: it will send on its own when you have internet. Don\'t delete the app.',
+    qResend: 'Check the details and send it again.',
+    search: 'Type to search…', noMatch: 'No match. If it isn\'t listed, pick "Other".',
+    otherPhOpt: 'Type what "Other" was (optional)',
+    changeDate: 'Change date', newDate: 'Correct date', cancel: 'Cancel', dateSaved: 'Done! The date was changed.',
+    datePaid: 'That week was already paid. Ask your boss to change it.',
+    otherPh: 'Type what "Other" was', otherMissing: 'Type what "Other" was for: ',
+    overDay: 'You can\'t log more than 12 hours in one day.', overDayUsed: 'You can\'t log more than 12 hours in one day. That day already has {used}.',
+    errRequired: 'Please fill in: ', errTime: 'Enter the hours worked.', errFuture: 'The date can\'t be in the future.',
+    dupTitle: 'You already sent hours for this day:', dupAsk: 'Send another entry for the same day?',
+    dupYes: 'Yes, send another', dupNo: 'No, cancel',
+    sent: 'Sent!', weekTotal: 'Total this week', addAnother: 'Add another day', seeHours: 'See my hours',
+    payday: 'Paid on', hoursWeek: 'hours this week', noHours: 'No hours', todayLbl: 'today',
+    loading: 'Loading…', error: 'Something went wrong. Check your internet and try again.',
+    demo: 'Preview with sample data. Nothing is saved. Employee: 1234 · Owner: 123456',
+    appName: 'My Hours', enterPin: 'Type your code', enter: 'Enter', remember: 'Remember me on this phone',
+    changePin: 'Change my code', newPin: 'New code (4 to 6 numbers)', newPin2: 'Type the new code again', save: 'Save',
+    pinFormat: 'The code must be 4 to 6 numbers.', pinWeak: 'That code is too easy to guess (like 1111 or 1234). Pick another one.',
+    pinTaken: 'That code can\'t be used. Pick another one.', pinMismatch: 'The two codes don\'t match.', pinSaved: 'Done! Your new code works now.',
+    pinTip: 'Pick numbers you will remember and don\'t tell anyone.',
+    badPin: 'Wrong code. Please try again.', dupPin: 'Someone else has this same code. Ask your boss for a new one.', locked: 'Too many tries. Wait 10 minutes.', logout: 'Log out',
+    days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    daysLong: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  }
+};
+const EN = T.en;
+const MAX_DAY_HOURS = 12;
+const CLASSES = ['Farm', 'Land Services', 'Horse'];
+
+ 
+const DEMO = false;
+const API_URL = '/api';   // Cloudflare
+// Field tickets and 'Save to Google Drive' still run on Google (the sheet is kept in step automatically)
+const GOOGLE_URL = 'https://script.google.com/macros/s/AKfycbw1Ult3XO4rpz98bkdrYsKLXzvHOwFuTmcLPZrSfPELBEpsmJDi26KrPYtSUEuRA7os/exec';
+const GOOGLE_ONLY = { adminFieldTicket: 1, adminSaveTextToDrive: 1, adminSaveCsvToDrive: 1 };
+let S = { pin: '', name: '', role: '', questions: [] };
+let OWN = { questions: [], employees: [], weekStart: null, repFilter: null, entFilter: null, entries: {}, flash: '' };
+
+let lang = recall('lang') || 'es';
+if (!T[lang]) lang = 'es';
+let L = T[lang];
+const app = document.getElementById('app');
+
+function store(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+function recall(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+function pad(n) { return String(n).padStart(2, '0'); }
+function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function parse(s) { const p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function addDays(s, n) { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); }
+function periodStart(s) { const d = parse(s); d.setDate(d.getDate() - ((d.getDay() - 5 + 7) % 7)); return ymd(d); }
+function fmt(s, X) { X = X || L; const d = parse(s); return X.days[d.getDay()] + ' ' + d.getDate() + ' ' + X.months[d.getMonth()]; }
+function fmtLong(s, X) { X = X || L; const d = parse(s); return X.daysLong[d.getDay()] + ' ' + d.getDate() + ' ' + X.months[d.getMonth()]; }
+function fmtEn(s) { const d = parse(s); return EN.days[d.getDay()] + ' ' + (d.getMonth() + 1) + '/' + d.getDate(); }
+function mdy(s) { const d = parse(s); return (d.getMonth() + 1) + '/' + d.getDate() + '/' + d.getFullYear(); }
+
+const today = ymd(new Date());
+const curStart = periodStart(today);
+
+function hm(dec) {
+  const mins = Math.round(Number(dec || 0) * 60);
+  const h = Math.floor(mins / 60), m = mins % 60;
+  return m ? h + ' h ' + m + ' min' : h + ' h';
+}
+function num(v) { return Number(v || 0).toFixed(2); }
+function money(v) { return '$' + Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function qLabel(q, lng) { return lng === 'en' ? (q.labelEn || q.label) : (q.label || q.labelEn); }
+function $(id) { return document.getElementById(id); }
+
+/* ===== Owner screens answered on this device =====
+   Line-for-line ports of the server's read-only owner functions (Code.gs), run against one
+   snapshot of the sheet loaded at login. The same text is run inside Apps Script to prove the
+   results match the server exactly. Saves still go to Google. */
+function ol_ymdToUtc(s) { const p = String(s).split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2])); }
+function ol_utcToYmd(d) { return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2); }
+function ol_periodStart(s) { const d = ol_ymdToUtc(s); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() - 5 + 7) % 7)); return ol_utcToYmd(d); }
+function ol_addDays(s, n) { const d = ol_ymdToUtc(s); d.setUTCDate(d.getUTCDate() + n); return ol_utcToYmd(d); }
+function ol_validYmd(s) { s = String(s || ''); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : ''; }
+function ol_round2(n) { return Math.round(n * 100) / 100; }
+function ol_splitMulti(v) { return String(v || '').split(/\s*,\s*/).map(s => s.trim()).filter(Boolean); }
+function ol_otherText(v) { const m = /^(other|otro):\s*(.+)$/i.exec(String(v || '').trim()); return m ? m[2].trim() : ''; }
+function ol_isOther(o) { return /^(other|otro)$/i.test(String(o).trim()); }
+function ol_pad(n) { return ('0' + String(n).trim()).slice(-2); }
+function ol_emps(s) { return s.employees.map(e => Object.assign({}, e)); }
+
+const OWNER_LOCAL = {
+  adminGetEmployees: function (s) { return ol_emps(s); },
+  adminGetQuestions: function (s) { return s.questions; },
+
+  adminWeek: function (s, startYmd) {
+    const start = ol_periodStart(ol_validYmd(startYmd) || s.today);
+    const end = ol_addDays(start, 6);
+    const emps = ol_emps(s).filter(e => e.role !== 'Owner');
+    const sums = {};
+    const seen = {};
+    s.entries.forEach(x => {
+      if (x.date < start || x.date > end) return;
+      const k = x.name.toLowerCase();
+      seen[k] = x.name;
+      sums[k + '|' + x.date] = (sums[k + '|' + x.date] || 0) + x.total;
+    });
+    const people = emps.map(e => ({ name: e.name, rate: e.rate, active: e.active }));
+    Object.keys(seen).forEach(k => {
+      if (!people.some(p => p.name.toLowerCase() === k)) people.push({ name: seen[k], rate: 0, active: false, unknown: true });
+    });
+    let totalHours = 0, totalPay = 0;
+    const rows = [];
+    people.forEach(p => {
+      const k = p.name.toLowerCase();
+      const days = [];
+      let tot = 0;
+      for (let i = 0; i < 7; i++) {
+        const v = ol_round2(sums[k + '|' + ol_addDays(start, i)] || 0);
+        days.push(v);
+        tot += v;
+      }
+      tot = ol_round2(tot);
+      if (!p.active && !tot) return;
+      const pay = ol_round2(tot * (p.rate || 0));
+      totalHours += tot;
+      totalPay += pay;
+      rows.push({ name: p.name, days: days, total: tot, rate: p.rate || 0, pay: pay, active: p.active, unknown: !!p.unknown });
+    });
+    return { start: start, end: end, payDate: ol_addDays(start, 14), today: s.today, rows: rows,
+      totalHours: ol_round2(totalHours), totalPay: ol_round2(totalPay) };
+  },
+
+  adminBreakdown: function (s, from, to, by, f) {
+    from = ol_validYmd(from) || '1900-01-01';
+    to = ol_validYmd(to) || '2999-12-31';
+    const name = String((f && f.name) || '').trim().toLowerCase();
+    const q = String((f && f.q) || '').trim().toLowerCase();
+    const groups = {};
+    let total = 0, count = 0;
+    s.entries.forEach(x => {
+      if (x.date < from || x.date > to) return;
+      if (name && x.name.toLowerCase() !== name) return;
+      if (q && (x.name + ' ' + x.cls + ' ' + Object.keys(x.answers).map(k => x.answers[k]).join(' ')).toLowerCase().indexOf(q) < 0) return;
+      const keys = by === 'employee' ? [x.name] : by === 'class' ? (x.cls ? [x.cls] : []) : ol_splitMulti(x.answers[by]);
+      if (!keys.length) keys.push('(blank)');
+      keys.forEach(key => {
+        const g = groups[key] || (groups[key] = { value: key, hours: 0, count: 0 });
+        g.hours += x.total;
+        g.count++;
+      });
+      total += x.total;
+      count++;
+    });
+    const list = Object.keys(groups).map(k => groups[k]);
+    list.forEach(g => { g.hours = ol_round2(g.hours); });
+    list.sort((a, b) => b.hours - a.hours);
+    return { groups: list, total: ol_round2(total), count: count };
+  },
+
+  adminEntries: function (s, f) {
+    f = f || {};
+    const from = ol_validYmd(f.from) || '1900-01-01';
+    const to = ol_validYmd(f.to) || '2999-12-31';
+    const name = String(f.name || '').trim().toLowerCase();
+    const q = String(f.q || '').trim().toLowerCase();
+    const list = s.entries.filter(x => {
+      if (x.date < from || x.date > to) return false;
+      if (name && x.name.toLowerCase() !== name) return false;
+      if (q) {
+        const hay = (x.name + ' ' + x.cls + ' ' + Object.keys(x.answers).map(k => x.answers[k]).join(' ')).toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+    list.sort((a, b) => (a.date === b.date ? b.row - a.row : (a.date < b.date ? 1 : -1)));
+    const limit = 400;
+    return {
+      entries: list.slice(0, limit).map(x => ({ id: x.id, name: x.name, date: x.date, hours: x.hours,
+        minutes: x.minutes, total: x.total, answers: x.answers, cls: x.cls })),
+      more: list.length > limit,
+      count: list.length,
+      totalHours: ol_round2(list.reduce((t, x) => t + x.total, 0))
+    };
+  },
+
+  adminBilling: function (s, from, to, cls) {
+    from = ol_validYmd(from) || '1900-01-01';
+    to = ol_validYmd(to) || '2999-12-31';
+    cls = String(cls || '');
+    return s.entries
+      .filter(x => x.date >= from && x.date <= to &&
+        (!cls || (cls === '(none)' ? !x.cls : x.cls === cls)))
+      .map(x => ({ date: x.date, name: x.name, total: x.total, answers: x.answers, cls: x.cls }));
+  },
+
+  adminMonthEnd: function (s, year) {
+    year = Math.floor(Number(year)) || Number(s.today.slice(0, 4));
+    const months = [(year - 1) + '-12'];
+    for (let m = 1; m <= 12; m++) months.push(year + '-' + ol_pad(m));
+    const col = {};
+    months.forEach((m, i) => { col[m] = i; });
+    const people = [], byName = {};
+    const add = (name, rate, active) => {
+      const p = { name: name, rate: rate || 0, active: active, hours: {} };
+      people.push(p);
+      byName[name.toLowerCase()] = p;
+      return p;
+    };
+    ol_emps(s).filter(e => e.role !== 'Owner').forEach(e => add(e.name, e.rate, e.active));
+    s.entries.forEach(x => {
+      const i = col[x.date.slice(0, 7)];
+      if (i === undefined) return;
+      const p = byName[x.name.toLowerCase()] || add(x.name, 0, false);
+      const c = s.classes.indexOf(x.cls) >= 0 ? x.cls : '';
+      const arr = p.hours[c] || (p.hours[c] = months.map(() => 0));
+      arr[i] += x.total;
+    });
+    people.forEach(p => Object.keys(p.hours).forEach(c => { p.hours[c] = p.hours[c].map(ol_round2); }));
+    return { year: year, months: months, today: s.today, classes: s.classes,
+      people: people.filter(p => p.active || Object.keys(p.hours).length) };
+  },
+
+  adminOtherAnswers: function (s) {
+    const qs = s.questions.filter(q => (q.type === 'select' || q.type === 'multi') && q.options.some(ol_isOther));
+    const groups = {};
+    s.entries.forEach(x => {
+      qs.forEach(q => {
+        ol_splitMulti(x.answers[q.id]).forEach(part => {
+          const t = ol_otherText(part);
+          if (!t) return;
+          const k = q.id + '|' + t.toLowerCase();
+          const g = groups[k] || (groups[k] = { qid: q.id, text: t, count: 0, hours: 0, names: [] });
+          g.count++;
+          g.hours += x.total;
+          if (g.names.indexOf(x.name) < 0) g.names.push(x.name);
+        });
+      });
+    });
+    const list = Object.keys(groups).map(k => groups[k]);
+    const dismissed = s.dismissed || {};
+    list.forEach(g => { g.hours = ol_round2(g.hours); g.dismissed = !!dismissed[g.qid + '|' + g.text.toLowerCase()]; });
+    list.sort((a, b) => b.count - a.count || a.text.localeCompare(b.text));
+    return list;
+  }
+};
+
+/* ----- Owner data: loaded once, kept in memory only (never saved on the device) ----- */
+const OWNER_WRITES = ['adminSaveEntry', 'adminDeleteEntry', 'adminSaveQuestion', 'adminPromoteOther', 'adminDismissOther',
+  'adminMoveQuestion', 'adminDeleteQuestion', 'adminSaveEmployee'];
+const OWN_SNAP = { data: null, at: 0, loading: null, stale: true, gen: 0, pending: [], summaryAt: 0 };
+
+function call(fn) {
+  const args = Array.prototype.slice.call(arguments, 1);
+  if (S.role === 'Owner' && OWNER_LOCAL[fn]) {
+    if (fn === 'adminWeek') keepWeeklySummaryFresh(args[1]);
+    return ownerSnapshot().then(s => JSON.parse(JSON.stringify(OWNER_LOCAL[fn].apply(null, [s].concat(args.slice(1))))));
+  }
+  const p = serverCall.apply(null, [fn].concat(args));
+  if (S.role === 'Owner' && OWNER_WRITES.indexOf(fn) >= 0) {
+    // A save: the next screen waits for fresh numbers from Google
+    OWN_SNAP.gen++;
+    OWN_SNAP.stale = true;
+    OWN_SNAP.pending.push(p);
+    const done = () => {
+      OWN_SNAP.pending = OWN_SNAP.pending.filter(x => x !== p);
+      OWN_SNAP.gen++;
+      OWN_SNAP.stale = true;
+      if (!OWN_SNAP.pending.length) loadOwnerSnapshot().catch(() => {});
+    };
+    p.then(done, done);
+  }
+  return p;
+}
+
+async function ownerSnapshot() {
+  while (OWN_SNAP.pending.length) { try { await Promise.all(OWN_SNAP.pending); } catch (e) {} }
+  if (OWN_SNAP.data && !OWN_SNAP.stale) return OWN_SNAP.data;
+  return loadOwnerSnapshot();
+}
+
+function loadOwnerSnapshot() {
+  if (OWN_SNAP.loading) return OWN_SNAP.loading;
+  const pin = S.pin, gen = OWN_SNAP.gen;
+  paintSnapStamp(true);
+  OWN_SNAP.loading = serverCall('apiOwnerSnapshot', pin).then(d => {
+    OWN_SNAP.loading = null;
+    if (S.pin !== pin) throw new Error('BAD_PIN');
+    OWN_SNAP.data = d;
+    OWN_SNAP.at = Date.now();
+    if (gen !== OWN_SNAP.gen) return loadOwnerSnapshot();   // something was saved meanwhile: get it again
+    OWN_SNAP.stale = false;
+    paintSnapStamp();
+    return d;
+  }, err => { OWN_SNAP.loading = null; paintSnapStamp(); throw err; });
+  return OWN_SNAP.loading;
+}
+
+function forgetOwnerData() {
+  OWN_SNAP.data = null; OWN_SNAP.at = 0; OWN_SNAP.stale = true; OWN_SNAP.gen++;
+}
+
+// Opening Week & payroll used to rebuild the "Weekly Summary" tab in the sheet. Keep doing that,
+// in the background and at most every 10 minutes, so the sheet stays current without the wait.
+function keepWeeklySummaryFresh(start) {
+  if (Date.now() - OWN_SNAP.summaryAt < 600000) return;
+  OWN_SNAP.summaryAt = Date.now();
+  serverCall('adminWeek', S.pin, start || '').catch(() => {});
+}
+
+function snapStampHTML(loading) {
+  if (loading || (!OWN_SNAP.data && OWN_SNAP.loading)) return '<span>⏳ Loading the latest hours…</span>';
+  if (!OWN_SNAP.at) return '';
+  const t = new Date(OWN_SNAP.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  return '<span>Updated ' + t + '</span><button class="linkbtn" onclick="refreshOwnerNow(this)">↻ Refresh</button>';
+}
+function paintSnapStamp(loading) { const el = $('snapline'); if (el) el.innerHTML = snapStampHTML(loading); }
+async function refreshOwnerNow(btn) {
+  if (btn) btn.disabled = true;
+  OWN_SNAP.stale = true;
+  try { await loadOwnerSnapshot(); ownerGo(OWN.tab || 'week'); }
+  catch (err) { const m = ownerErr(err); const el = $('snapline'); if (m && el) el.innerHTML = '<span class="err">' + esc(m) + '</span>'; }
+}
+
+// Quietly fetch new entries in the background so numbers stay current
+setInterval(() => {
+  if (S.role === 'Owner' && OWN_SNAP.data && !document.hidden && !OWN_SNAP.loading && Date.now() - OWN_SNAP.at > 120000) {
+    loadOwnerSnapshot().catch(() => {});   // the screens keep using the current copy until the new one arrives
+  }
+}, 30000);
+
+function serverCall(fn) {
+  const args = Array.prototype.slice.call(arguments, 1);
+  // text/plain keeps this a 'simple' request, so the browser doesn't need a CORS preflight
+  return fetch(GOOGLE_ONLY[fn] ? GOOGLE_URL : API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                          body: JSON.stringify({ fn: fn, args: args }) })
+    .catch(() => { throw new Error('NETWORK'); })
+    .then(r => { if (!r.ok) throw new Error('NETWORK'); return r.json(); })
+    .then(o => { if (!o || !o.ok) throw new Error((o && o.error) || 'ERROR'); return o.result; });
+}
+function withTimeout(p, ms) {
+  return Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('NETWORK')), ms))]);
+}
+function errText(err) { return String(err && err.message || err).replace(/^Error:\s*/, ''); }
+ 
+function overDayMsg(m, X) {
+  const used = Number((/OVER_DAY:([\d.]+)/.exec(m) || [])[1] || 0);
+  return used ? X.overDayUsed.replace('{used}', hm(used)) : X.overDay;
+}
+function errMsg(err) {
+  const m = errText(err);
+  if (/OVER_DAY/.test(m)) return overDayMsg(m, L);
+  if (/LOCKED/.test(m)) return L.locked;
+  if (/DUP_PIN/.test(m)) return L.dupPin;
+  if (/BAD_PIN|NOT_OWNER/.test(m)) return L.badPin;
+  return L.error;
+}
+ 
+function ownerErr(err) {
+  const m = errText(err);
+  if (/BAD_PIN|NOT_OWNER|DUP_PIN/.test(m)) { logout(); return ''; }
+  if (/LOCKED/.test(m)) return EN.locked;
+  if (/OVER_DAY/.test(m)) return overDayMsg(m, EN);
+  if (/BAD_TIME/.test(m)) return 'Enter the hours worked.';
+  if (/FUTURE/.test(m)) return 'The date can\'t be in the future.';
+  if (/^[A-Z_]+$/.test(m)) return EN.error;
+  return m || EN.error;
+}
+
+ 
+function showLogin(msg) {
+  document.body.classList.remove('owner');
+  app.innerHTML =
+    (DEMO ? '<div class="demo">' + L.demo + '</div>' : '') +
+    '<header><span></span><button class="lang" onclick="toggleLang(true)">' + L.other + '</button></header>' +
+    '<div class="card login"><h1>' + L.appName + '</h1>' +
+    '<label for="pin">' + L.enterPin + '</label>' +
+    '<input id="pin" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off">' +
+    '<label class="check-row"><input type="checkbox" id="remember" checked> ' + L.remember + '</label>' +
+    '<div id="l_msg" class="err">' + (msg || '') + '</div>' +
+    '<button class="btn" id="l_go" onclick="doLogin()">' + L.enter + '</button></div>';
+  const pin = $('pin');
+  pin.addEventListener('keydown', ev => { if (ev.key === 'Enter') doLogin(); });
+  pin.focus();
+}
+
+async function doLogin(savedPin) {
+  const pin = savedPin || $('pin').value.trim();
+  if (!savedPin && pin.length < 4) { $('l_msg').textContent = L.enterPin; return; }
+  const remember = savedPin ? true : $('remember').checked;
+  if (savedPin) app.innerHTML = '<div class="loading">' + L.loading + '</div>';
+  else { const b = $('l_go'); b.disabled = true; b.textContent = L.loading; }
+  try {
+    const res = await call('login', pin);
+    S = { pin: pin, name: res.name, role: res.role, questions: res.questions || [] };
+    pinRefused = false;
+    store('pin', remember ? pin : null);
+    store('boot', remember ? JSON.stringify({ name: res.name, role: res.role, questions: res.questions || [] }) : null);
+    if (S.role === 'Owner') ownerStart(); else home();
+  } catch (err) {
+    if (/BAD_PIN|DUP_PIN/.test(errText(err))) store('pin', null);
+    showLogin(savedPin && !/DUP_PIN/.test(errText(err)) ? '' : errMsg(err));
+  }
+}
+
+function logout() {
+  forgetOwnerData();
+  store('pc', null); PC = null;   // no one else's hours left on a shared phone
+  store('pin', null);
+  store('boot', null);
+  S = { pin: '', name: '', role: '', questions: [] };
+  showLogin();
+}
+
+function toggleLang(onLogin) {
+  lang = lang === 'es' ? 'en' : 'es';
+  L = T[lang];
+  store('lang', lang);
+  if (onLogin) showLogin(); else home();
+}
+
+ 
+function splitMulti(v) { return String(v || '').split(/\s*,\s*/).map(s => s.trim()).filter(Boolean); }
+
+ 
+function isOther(o) { return /^(other|otro)$/i.test(String(o).trim()); }
+function splitOther(v) { const m = /^(other|otro):\s*(.*)$/i.exec(String(v || '').trim()); return m ? { opt: m[1], text: m[2] } : null; }
+function otherSelected(q) {
+  if (q.type === 'select') { const el = $('q_' + q.id); return !!el && isOther(el.value); }
+  if (q.type === 'multi') return Array.prototype.some.call(document.querySelectorAll('.m_' + q.id + ':checked'), el => isOther(el.value));
+  return false;
+}
+function otherText(q) { const el = $('o_' + q.id); return el ? el.value.trim().replace(/,/g, ';') : ''; }
+function syncOther() {
+  document.querySelectorAll('[data-other-for]').forEach(inp => {
+    const box = $('q_' + inp.getAttribute('data-other-for'));
+    const sel = box && box.tagName !== 'DIV' ? isOther(box.value)
+      : Array.prototype.some.call(document.querySelectorAll('.m_' + inp.getAttribute('data-other-for') + ':checked'), el => isOther(el.value));
+    inp.hidden = !sel;
+  });
+}
+document.addEventListener('change', syncOther);
+
+ 
+function comboHTML(qid, opts, val, X) {
+  return '<div class="combo">' +
+    '<input type="hidden" id="q_' + qid + '" value="' + esc(val) + '">' +
+    '<input class="combo-in" id="c_' + qid + '" autocomplete="off" placeholder="' + esc(X.search) + '" value="' + esc(val) + '"' +
+      ' oninput="comboFilter(\'' + qid + '\')" onfocus="comboFilter(\'' + qid + '\', true)">' +
+    '<div class="combo-list" id="cl_' + qid + '" hidden>' + opts.map(o =>
+      '<button type="button" class="combo-opt" data-v="' + esc(o) + '" onmousedown="event.preventDefault()" onclick="comboPick(\'' + qid + '\', this)">' + esc(o) + '</button>').join('') +
+      '<div class="combo-none" hidden>' + esc(X.noMatch) + '</div></div></div>';
+}
+function comboSet(qid, v) {
+  const hid = $('q_' + qid);
+  if (hid.value === v) return;
+  hid.value = v;
+  hid.dispatchEvent(new Event('change', { bubbles: true }));
+}
+function comboFilter(qid, showAll) {
+  const inp = $('c_' + qid), list = $('cl_' + qid);
+  const t = showAll ? '' : inp.value.trim().toLowerCase();
+  let shown = 0, exact = '';
+  list.querySelectorAll('.combo-opt').forEach(b => {
+    const v = b.getAttribute('data-v');
+    if (v.toLowerCase() === inp.value.trim().toLowerCase()) exact = v;
+    const ok = !t || v.toLowerCase().indexOf(t) >= 0 || isOther(v);
+    b.hidden = !ok;
+    if (ok && !isOther(v)) shown++;
+  });
+  list.querySelector('.combo-none').hidden = shown > 0 || !t;
+  list.hidden = false;
+  if (!showAll) comboSet(qid, exact);
+}
+function comboPick(qid, btn) {
+  const v = btn.getAttribute('data-v');
+  $('c_' + qid).value = v;
+  $('cl_' + qid).hidden = true;
+  comboSet(qid, v);
+}
+document.addEventListener('click', e => {
+  document.querySelectorAll('.combo-list').forEach(l => { if (!l.parentNode.contains(e.target)) l.hidden = true; });
+});
+ 
+function multiFilter(qid, text) {
+  const t = text.trim().toLowerCase();
+  document.querySelectorAll('.m_' + qid).forEach(cb => {
+    cb.parentNode.hidden = !!t && !cb.checked && !isOther(cb.value) && cb.value.toLowerCase().indexOf(t) < 0;
+  });
+}
+
+function fieldHTML(q, val, lng, X) {
+  const id = 'q_' + q.id;
+  const lab = '<label for="' + (q.type === 'select' ? 'c_' + q.id : id) + '">' + esc(qLabel(q, lng)) + (q.required ? '' : ' <span class="opt">' + X.optional + '</span>') + '</label>';
+  val = val || '';
+  let ctl, otherVal = '';
+  const hasOther = (q.type === 'select' || q.type === 'multi') && q.options.some(isOther);
+  if (q.type === 'select') {
+    const opts = q.options.slice();
+    const so = splitOther(val);
+    if (so && hasOther) { otherVal = so.text; val = q.options.find(isOther); }
+    if (val && opts.indexOf(val) < 0) opts.push(val);
+    ctl = comboHTML(q.id, opts, val, X);
+  } else if (q.type === 'multi') {
+    const picked = splitMulti(val).map(p => {
+      const so = splitOther(p);
+      if (so && hasOther) { otherVal = so.text; return q.options.find(isOther); }
+      return p;
+    });
+    const opts = q.options.slice();
+    picked.forEach(p => { if (opts.indexOf(p) < 0) opts.push(p); });
+    ctl = (opts.length > 8 ? '<input class="combo-in multi-search" id="ms_' + q.id + '" autocomplete="off" placeholder="' + esc(X.search) + '" oninput="multiFilter(\'' + q.id + '\', this.value)">' : '') +
+      '<div class="multi" id="' + id + '" role="group">' + opts.map(o =>
+      '<label class="check-row"><input type="checkbox" class="m_' + q.id + '" value="' + esc(o) + '"' + (picked.indexOf(o) >= 0 ? ' checked' : '') + '> ' + esc(o) + '</label>').join('') + '</div>';
+  } else if (q.type === 'yesno') {
+    ctl = '<select id="' + id + '"><option value="">' + X.choose + '</option>' +
+      '<option value="Yes"' + (val === 'Yes' ? ' selected' : '') + '>' + X.yes + '</option>' +
+      '<option value="No"' + (val === 'No' ? ' selected' : '') + '>' + X.no + '</option></select>';
+  } else if (q.type === 'long') ctl = '<textarea id="' + id + '">' + esc(val) + '</textarea>';
+  else ctl = '<input id="' + id + '" autocomplete="off" value="' + esc(val) + '">';
+  if (hasOther && q.otherBox !== false) ctl += '<input class="other-in" id="o_' + q.id + '" data-other-for="' + q.id + '" autocomplete="off" placeholder="' + esc(q.otherOpt ? X.otherPhOpt : X.otherPh) + '" value="' + esc(otherVal) + '"' + (otherVal ? '' : ' hidden') + '>';
+  return '<div class="qf" id="wrap_' + q.id + '">' + lab + ctl + '</div>';
+}
+
+function fieldValue(q) {
+  const t = otherText(q);
+  if (q.type === 'multi') return Array.prototype.map.call(document.querySelectorAll('.m_' + q.id + ':checked'),
+    el => (isOther(el.value) && t ? el.value + ': ' + t : el.value)).join(', ');
+  const el = $('q_' + q.id);
+  const v = el ? el.value.trim() : '';
+  return q.type === 'select' && isOther(v) && t ? v + ': ' + t : v;
+}
+
+ 
+function condMet(q, answers) {
+  if (!q.showIf) return true;
+  const v = answers[q.showIf.q] || '';
+  return v === q.showIf.value || splitMulti(v).indexOf(q.showIf.value) >= 0;
+}
+function currentAnswers(questions) {
+  const a = {};
+  questions.forEach(q => { if ($('wrap_' + q.id)) a[q.id] = fieldValue(q); });
+  return a;
+}
+function applyConditions(questions) {
+  const a = currentAnswers(questions);
+  questions.forEach(q => { const w = $('wrap_' + q.id); if (w) w.hidden = !condMet(q, a); });
+}
+function wireConditions(questions) {
+  syncOther();
+  if (!questions.some(q => q.showIf)) return;
+  const box = $('f_form');
+  box.addEventListener('change', () => applyConditions(questions));
+  applyConditions(questions);
+}
+
+function timeFieldsHTML(X, rec) {
+  rec = rec || {};
+  let hourOpts = '<option value="">–</option>';
+  const maxH = MAX_DAY_HOURS;
+  for (let i = 0; i <= maxH; i++) hourOpts += '<option' + (rec.hours === i ? ' selected' : '') + '>' + i + '</option>';
+  const minOpts = [0, 15, 30, 45].map(m => '<option' + (rec.minutes === m ? ' selected' : '') + '>' + m + '</option>').join('');
+  return '<label style="margin-bottom:0">' + X.howLong + '</label><div class="row">' +
+    '<div><label for="f_h">' + X.hours + '</label><select id="f_h">' + hourOpts + '</select></div>' +
+    '<div><label for="f_m">' + X.minutes + '</label><select id="f_m">' + minOpts + '</select></div></div>';
+}
+
+ 
+function readEntryForm(questions, lng, X) {
+  const rec = { date: $('f_date').value.trim(), hours: $('f_h').value, minutes: $('f_m').value, answers: {} };
+  const missing = [];
+  if (!rec.date) missing.push(X.date);
+  const all = currentAnswers(questions);
+  questions.forEach(q => {
+    if (!$('wrap_' + q.id)) return;
+    const shown = condMet(q, all);
+    const v = shown ? all[q.id] : '';
+    rec.answers[q.id] = v;
+    if (shown && q.required && !v) missing.push(qLabel(q, lng));
+  });
+  if (missing.length) return { rec: rec, problem: X.errRequired + missing.join(', ') };
+  const needOther = questions.filter(q => !q.otherOpt && $('wrap_' + q.id) && condMet(q, all) && otherSelected(q) && !otherText(q)).map(q => qLabel(q, lng));
+  if (needOther.length) return { rec: rec, problem: X.otherMissing + needOther.join(', ') };
+  if (rec.date > today) return { rec: rec, problem: X.errFuture };
+  if (rec.hours === '' || (Number(rec.hours) === 0 && Number(rec.minutes) === 0)) return { rec: rec, problem: X.errTime };
+  if (Number(rec.hours) * 60 + Number(rec.minutes) > MAX_DAY_HOURS * 60) return { rec: rec, problem: X.overDay };
+  rec.hours = Number(rec.hours);
+  rec.minutes = Number(rec.minutes);
+  return { rec: rec, problem: '' };
+}
+
+ 
+let homeFlash = '';
+function showChangePin() {
+  const X = S.role === 'Owner' ? EN : L;
+  const min = S.role === 'Owner' ? 6 : 4;
+  const back = S.role === 'Owner' ? 'ownerStart()' : 'home()';
+  app.innerHTML =
+    '<button class="back" onclick="' + back + '">' + (S.role === 'Owner' ? '‹ Back' : L.back) + '</button>' +
+    '<h2>' + X.changePin + '</h2>' +
+    '<div class="card formcard">' +
+      '<label for="np1">' + (S.role === 'Owner' ? 'New owner PIN (6 numbers)' : X.newPin) + '</label>' +
+      '<input id="np1" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" style="font-size:28px;letter-spacing:10px;text-align:center">' +
+      '<label for="np2">' + X.newPin2 + '</label>' +
+      '<input id="np2" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" style="font-size:28px;letter-spacing:10px;text-align:center">' +
+      '<p class="note">' + X.pinTip + '</p>' +
+      '<div id="f_msg"></div>' +
+      '<button class="btn" id="np_save" onclick="saveMyPin()">' + X.save + '</button>' +
+    '</div>';
+  $('np1').focus();
+}
+
+async function saveMyPin() {
+  const X = S.role === 'Owner' ? EN : L;
+  const a = $('np1').value.trim(), b = $('np2').value.trim();
+  const min = S.role === 'Owner' ? 6 : 4;
+  if (!/^\d{4,6}$/.test(a) || a.length < min) return formMsg('<div class="err">' + (S.role === 'Owner' ? 'Owner PINs must be 6 numbers.' : X.pinFormat) + '</div>');
+  if (a !== b) return formMsg('<div class="err">' + X.pinMismatch + '</div>');
+  const btn = $('np_save');
+  btn.disabled = true;
+  try {
+    await call('changeMyPin', S.pin, a);
+    S.pin = a;
+    if (recall('pin')) store('pin', a);
+    if (S.role === 'Owner') { OWN.flash = X.pinSaved; ownerStart(); }
+    else { homeFlash = X.pinSaved; home(); }
+  } catch (err) {
+    btn.disabled = false;
+    const m = errText(err);
+    const msg = /PIN_WEAK/.test(m) ? X.pinWeak : /PIN_TAKEN/.test(m) ? X.pinTaken : /PIN_FORMAT/.test(m) ? X.pinFormat :
+      /LOCKED/.test(m) ? X.locked : X.error;
+    formMsg('<div class="err">' + msg + '</div>');
+  }
+}
+
+ 
+function home() {
+  document.body.classList.remove('owner');
+  app.innerHTML =
+    (DEMO ? '<div class="demo">' + L.demo + '</div>' : '') +
+    '<header><div class="hello">' + L.hello + ', ' + esc(S.name) + '</div>' +
+    '<button class="lang" onclick="toggleLang()">' + L.other + '</button></header>' +
+    '<button class="big add" onclick="showForm()">＋ ' + L.addTitle + '<small>' + L.addSub + '</small></button>' +
+    '<button class="big view" onclick="showHours(curStart)">📋 ' + L.viewTitle + '<small>' + L.viewSub + '</small></button>' +
+    '<div id="q_status">' + queueStatusHTML() + '</div>' +
+    (homeFlash ? '<p class="okmsg" style="text-align:center">' + homeFlash + '</p>' : '') +
+    '<div style="text-align:center;display:flex;justify-content:center;gap:24px;flex-wrap:wrap">' +
+      '<button class="logout" onclick="showChangePin()">🔑 ' + L.changePin + '</button>' +
+      '<button class="logout" onclick="logout()">' + L.logout + '</button></div>';
+  homeFlash = '';
+  window.scrollTo(0, 0);
+  prefetchPeriods();
+  flushQueue();
+}
+
+function showForm() {
+  app.innerHTML =
+    '<button class="back" onclick="home()">' + L.back + '</button>' +
+    '<h2>' + L.addTitle + '</h2>' +
+    '<div class="card" id="f_form">' +
+      '<label for="f_date">' + L.date + '</label><input type="date" id="f_date" value="' + today + '" max="' + today + '">' +
+      S.questions.map(q => fieldHTML(q, '', lang, L)).join('') +
+      timeFieldsHTML(L) +
+      '<div id="f_msg"></div>' +
+      '<button class="btn" id="f_send" onclick="send(false)">' + L.send + '</button>' +
+    '</div>';
+  wireConditions(S.questions);
+  window.scrollTo(0, 0);
+}
+
+function formMsg(html) {
+  const box = $('f_msg');
+  box.innerHTML = html;
+  if (html) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+let pendingRec = null;
+async function send(confirmDup) {
+  let rec;
+  if (confirmDup && pendingRec) rec = pendingRec;
+  else {
+    const r = readEntryForm(S.questions, lang, L);
+    if (r.problem) return formMsg('<div class="err">' + esc(r.problem) + '</div>');
+    rec = r.rec;
+  }
+  const btn = $('f_send');
+  const start = periodStart(rec.date);
+  let p = cachedPeriod(start);
+  if (!p) {
+    // A week this phone hasn't loaded yet: look it up quickly, or carry on if there is no signal
+    btn.disabled = true;
+    btn.textContent = L.sending;
+    try { p = await withTimeout(call('getMyPeriod', S.pin, start), 4000); savePeriod(p); } catch (e) { p = null; }
+    btn.disabled = false;
+    btn.textContent = L.send;
+  }
+  const sameDay = knownEntries(p, rec.date);
+  if (!confirmDup && sameDay.length) {
+    pendingRec = rec;
+    btn.hidden = true;
+    formMsg('<div class="warn"><p>' + L.dupTitle + ' ' + fmtLong(rec.date) + '</p>' +
+      sameDay.map(x => entrySummary(x)).join('') +
+      '<p style="margin-top:12px">' + L.dupAsk + '</p>' +
+      '<button class="btn" onclick="send(true)">' + L.dupYes + '</button>' +
+      '<button class="btn secondary" onclick="home()">' + L.dupNo + '</button></div>');
+    return;
+  }
+  const used = sameDay.reduce((s, x) => s + Number(x.total || 0), 0);
+  if (used + rec.hours + rec.minutes / 60 > MAX_DAY_HOURS + 0.001) {
+    if (btn) btn.hidden = false;
+    return formMsg('<div class="err">' + esc(overDayMsg('OVER_DAY:' + used, L)) + '</div>');
+  }
+  pendingRec = null;
+  const item = { token: newToken(), pin: S.pin, name: S.name, at: Date.now(),
+                 rec: Object.assign({}, rec, { confirmDup: true }) };
+  qSave(QKEY, qGet(QKEY).concat([item]));
+  const weekTotal = (p ? Number(p.total || 0) : 0) + queuedHours(start, p);
+  showDone(rec, { total: weekTotal, start: start });
+  flushQueue();
+}
+
+/* ----- Offline-proof sending: entries wait on the phone until Google confirms them ----- */
+const QKEY = 'queue', FKEY = 'failed';
+function qGet(k) { try { return JSON.parse(recall(k) || '[]') || []; } catch (e) { return []; } }
+function qSave(k, v) { store(k, v.length ? JSON.stringify(v) : null); }
+function newToken() {
+  try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+  return 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+}
+function itemHours(it) { return Number(it.rec.hours || 0) + Number(it.rec.minutes || 0) / 60; }
+function myQueue() { return qGet(QKEY).filter(it => it.name === S.name); }
+function queuedHours(start, p) {
+  const end = addDays(start, 6);
+  return myQueue().filter(it => it.rec.date >= start && it.rec.date <= end).reduce((s, it) => s + itemHours(it), 0);
+}
+function knownEntries(p, date) {
+  const saved = p ? ((p.days || []).find(d => d.date === date) || { entries: [] }).entries : [];
+  const waiting = myQueue().filter(it => it.rec.date === date).map(it => ({ total: itemHours(it), answers: it.rec.answers || {} }));
+  return saved.concat(waiting);
+}
+
+let flushing = false, pinRefused = false;
+async function flushQueue() {
+  if (flushing || pinRefused || !qGet(QKEY).length) return;
+  flushing = true;
+  let changed = false;
+  try {
+    for (const it of qGet(QKEY)) {
+      try {
+        await call('apiSubmitQueued', it.pin, it.rec, it.token);
+      } catch (err) {
+        const m = errText(err);
+        if (/NETWORK|LOCKED|Service|Timeout|ERROR/i.test(m)) break;               // no signal or Google busy: try later
+        if (/BAD_PIN/.test(m) && S.pin && S.pin !== it.pin && it.name === S.name) {
+          it.pin = S.pin;                                                         // they changed their code since
+          qSave(QKEY, qGet(QKEY).map(x => x.token === it.token ? it : x));
+          break;
+        }
+        if (/BAD_PIN|DUP_PIN/.test(m)) { pinRefused = true; break; }            // stop; never hammer a bad code
+        // Refused for good (e.g. over 12 hours that day): keep it visible so the worker can fix it
+        qSave(FKEY, qGet(FKEY).concat([Object.assign({}, it, { reason: m })]));
+      }
+      qSave(QKEY, qGet(QKEY).filter(x => x.token !== it.token));
+      dropPeriod(periodStart(it.rec.date));
+      changed = true;
+    }
+  } finally { flushing = false; }
+  if (changed) { refreshQueueStatus(); prefetchPeriods(); }
+}
+function queueStatusHTML() {
+  const n = myQueue().length;
+  const failed = qGet(FKEY).filter(it => it.name === S.name);
+  return (n ? '<p class="note" style="text-align:center">⏳ ' + L.qPending.replace('{n}', n) + '</p>' : '') +
+    failed.map(it => '<div class="warn"><p><b>' + L.qFailed + '</b></p>' +
+      '<p>' + fmtLong(it.rec.date) + ' · ' + hm(itemHours(it)) + '</p>' +
+      '<p>' + esc(errMsg(new Error(it.reason))) + ' ' + L.qResend + '</p>' +
+      '<button class="btn secondary" onclick="dismissFailed(\'' + esc(it.token) + '\')">' + L.qDismiss + '</button></div>').join('');
+}
+function refreshQueueStatus() { const el = $('q_status'); if (el) el.innerHTML = queueStatusHTML(); }
+function dismissFailed(token) { qSave(FKEY, qGet(FKEY).filter(x => x.token !== token)); refreshQueueStatus(); }
+
+/* ----- "Mis horas" weeks kept on the phone, so they show instantly ----- */
+let PC = null;
+function pcAll() {
+  if (!PC) { try { PC = JSON.parse(recall('pc') || '{}') || {}; } catch (e) { PC = {}; } }
+  return PC;
+}
+function cachedPeriod(start) {
+  const c = pcAll()[start];
+  return c && c.name === S.name ? c.p : null;
+}
+function savePeriod(p) {
+  if (!p || !p.start) return;
+  const all = pcAll();
+  all[p.start] = { name: S.name, t: Date.now(), p: p };
+  Object.keys(all).sort().reverse().slice(6).forEach(k => delete all[k]);
+  store('pc', JSON.stringify(all));
+}
+function dropPeriod(start) { const all = pcAll(); if (all[start]) { delete all[start]; store('pc', JSON.stringify(all)); } }
+function prefetchPeriods() {
+  if (!S.pin || S.role === 'Owner') return;
+  [curStart, addDays(curStart, -7)].forEach(st => {
+    const c = pcAll()[st];
+    if (c && c.name === S.name && Date.now() - c.t < 120000) return;
+    call('getMyPeriod', S.pin, st).then(savePeriod).catch(() => {});
+  });
+}
+
+function entrySummary(x) {
+  const qs = S.questions;
+  const picks = qs.filter(q => (q.type === 'select' || q.type === 'yesno') && x.answers[q.id]).slice(0, 2).map(q => esc(x.answers[q.id]));
+  const longs = qs.filter(q => (q.type === 'long' || q.type === 'multi') && x.answers[q.id]).slice(0, 2).map(q => esc(x.answers[q.id]));
+  return '<div class="entry"><b>' + [hm(x.total)].concat(picks).join(' · ') + '</b>' + longs.join('<br>') + '</div>';
+}
+
+let lastPeriod = null;
+function showDone(rec, period) {
+  lastPeriod = period;
+  app.innerHTML =
+    '<div class="card done"><div class="check">✓</div><h2>' + L.sent + '</h2>' +
+    '<p><b>' + fmtLong(rec.date) + '</b> · ' + hm(rec.hours + rec.minutes / 60) + '</p>' +
+    '<p class="muted">' + L.weekTotal + ': <b>' + hm(period.total) + '</b></p>' +
+    (navigator.onLine === false ? '<p class="note">' + L.qOffline + '</p>' : '') + '</div>' +
+    '<button class="btn" onclick="showForm()">＋ ' + L.addAnother + '</button>' +
+    '<button class="btn secondary" onclick="showHours(\'' + periodStart(rec.date) + '\')">📋 ' + L.seeHours + '</button>' +
+    '<button class="btn secondary" onclick="home()">' + L.back + '</button>';
+  window.scrollTo(0, 0);
+}
+
+let hoursScreen = 0;
+async function showHours(start) {
+  const mine = ++hoursScreen;
+  const c = hoursFlash ? null : cachedPeriod(start);
+  if (c) renderHours(c);
+  else app.innerHTML = '<button class="back" onclick="home()">' + L.back + '</button><div class="loading">' + L.loading + '</div>';
+  try {
+    const p = await call('getMyPeriod', S.pin, start);
+    savePeriod(p);
+    const busy = document.querySelector('[id^="nd_"]');   // don't redraw while they're changing a date
+    if (mine === hoursScreen && document.querySelector('.period, .loading') && !busy) renderHours(p);
+  } catch (err) {
+    if (/BAD_PIN/.test(errText(err))) return logout();
+    if (!c && mine === hoursScreen) app.innerHTML = '<button class="back" onclick="home()">' + L.back + '</button><div class="err">' + errMsg(err) + '</div>';
+  }
+}
+
+let hoursFlash = '';
+function askNewDate(id, date) {
+  $('cd_' + id).innerHTML = '<div class="warn" style="margin-top:8px"><label for="nd_' + id + '" style="margin-top:0">' + L.newDate + '</label>' +
+    '<input type="date" id="nd_' + id + '" value="' + date + '" max="' + today + '">' +
+    '<div class="row" style="margin-top:10px"><div><button class="sbtn" style="width:100%" onclick="saveNewDate(\'' + id + '\', this)">' + L.save + '</button></div>' +
+    '<div><button class="sbtn ghost" style="width:100%" onclick="showHours(\'' + periodStart(date) + '\')">' + L.cancel + '</button></div></div>' +
+    '<div id="nm_' + id + '"></div></div>';
+}
+async function saveNewDate(id, btn) {
+  const nd = $('nd_' + id).value;
+  const msg = t => { $('nm_' + id).innerHTML = '<div class="err">' + t + '</div>'; };
+  if (!nd) return msg(L.errRequired + L.newDate);
+  if (nd > today) return msg(L.errFuture);
+  btn.disabled = true;
+  try {
+    const r = await call('changeMyEntryDate', S.pin, id, nd);
+    hoursFlash = L.dateSaved;
+    showHours(r.start);
+  } catch (err) {
+    btn.disabled = false;
+    const m = errText(err);
+    if (/BAD_PIN/.test(m)) return logout();
+    msg(/PAID/.test(m) ? L.datePaid : /FUTURE/.test(m) ? L.errFuture : errMsg(err));
+  }
+}
+
+function renderHours(p) {
+  const days = p.days.map(d => {
+    let badge;
+    if (d.entries.length) badge = '<span class="badge ok">✓ ' + hm(d.total) + '</span>';
+    else if (d.date < today) badge = '<span class="badge miss">' + L.noHours + '</span>';
+    else badge = '<span class="future">—</span>';
+    const label = fmt(d.date) + (d.date === today ? ' <span class="today">(' + L.todayLbl + ')</span>' : '');
+    return '<div class="day"><div class="dayhead"><span>' + label + '</span>' + badge + '</div>' +
+      d.entries.map(x => entrySummary(x) + (p.editable && x.id ?
+        '<div id="cd_' + esc(x.id) + '"><button class="logout" style="margin:4px 0 0;font-size:15px" onclick="askNewDate(\'' + esc(x.id) + '\', \'' + d.date + '\')">📅 ' + L.changeDate + '</button></div>' : '')).join('') + '</div>';
+  }).join('');
+  const flash = hoursFlash; hoursFlash = '';
+
+  app.innerHTML =
+    '<button class="back" onclick="home()">' + L.back + '</button>' +
+    (flash ? '<p class="okmsg">' + flash + '</p>' : '') +
+    (queuedHours(p.start) ? '<p class="note">⏳ ' + L.qPending.replace('{n}', myQueue().filter(it => it.rec.date >= p.start && it.rec.date <= p.end).length) + '</p>' : '') +
+    '<div class="period">' +
+      '<button class="arrow" aria-label="previous week" onclick="showHours(\'' + addDays(p.start, -7) + '\')">‹</button>' +
+      '<div class="ptitle">' + fmt(p.start) + ' – ' + fmt(p.end) + '<small>' + L.payday + ' ' + fmtLong(p.payDate) + '</small></div>' +
+      '<button class="arrow" aria-label="next week" onclick="showHours(\'' + addDays(p.start, 7) + '\')"' + (p.start >= curStart ? ' disabled' : '') + '>›</button>' +
+    '</div>' +
+    '<div class="card"><div class="total">' + hm(p.total) + '<small>' + L.hoursWeek + '</small></div></div>' +
+    '<div class="card">' + days + '</div>' +
+    '<button class="btn" onclick="showForm()">＋ ' + L.addTitle + '</button>';
+  window.scrollTo(0, 0);
+}
+
+ 
+const TABS = [['week', 'Week & payroll'], ['billing', 'Billing'], ['month', 'Month-end'], ['entries', 'Entries & reports'], ['other', '"Other" answers'], ['questions', 'Questions'], ['team', 'Team']];
+const TYPE_NAMES = { select: 'Dropdown (pick one)', multi: 'Checkboxes (pick several)', text: 'Short answer', long: 'Paragraph', yesno: 'Yes / No' };
+const HAS_CHOICES = t => t === 'select' || t === 'multi';
+
+async function ownerStart() {
+  document.body.classList.add('owner');
+  ownerShell('week', '<div class="loading">Loading…</div>');
+  try {
+    OWN.questions = S.questions;
+    OWN.employees = await call('adminGetEmployees', S.pin);
+  } catch (err) { const m = ownerErr(err); if (m) $('opane').innerHTML = '<div class="err">' + esc(m) + '</div>'; return; }
+  ownerGo('week');
+}
+
+function ownerShell(tab, inner) {
+  document.body.classList.add('owner');
+  OWN.tab = tab;
+  app.innerHTML =
+    (DEMO ? '<div class="demo">' + EN.demo + '</div>' : '') +
+    '<header><div><div class="eyebrow">Owner</div><div class="hello">' + esc(S.name) + '</div></div>' +
+    '<div style="display:flex;gap:18px"><button class="logout" style="margin:0" onclick="showChangePin()">Change my PIN</button>' +
+    '<button class="logout" style="margin:0" onclick="logout()">Log out</button></div></header>' +
+    '<nav class="tabs" aria-label="Owner sections">' + TABS.map(t =>
+      '<button class="tab' + (t[0] === tab ? ' on' : '') + '" onclick="ownerGo(\'' + t[0] + '\')">' + t[1] + '</button>').join('') + '</nav>' +
+    '<div id="snapline" class="snapline">' + snapStampHTML() + '</div>' +
+    '<div id="opane">' + inner + '</div>';
+}
+function pane(html) { $('opane').innerHTML = html; }
+function loadingPane() { pane('<div class="loading">Loading…</div>'); }
+function flashHTML() { const f = OWN.flash; OWN.flash = ''; return f ? '<p class="okmsg">' + esc(f) + '</p>' : ''; }
+
+function ownerGo(tab) {
+  window.scrollTo(0, 0);
+  if (tab === 'week') return ownerWeek(OWN.weekStart || curStart);
+  if (tab === 'reports') return ownerReports();
+  if (tab === 'entries') return ownerEntries();
+  if (tab === 'other') return ownerOther();
+  if (tab === 'billing') return ownerBilling();
+  if (tab === 'month') return ownerMonthEnd();
+  if (tab === 'questions') return ownerQuestions();
+  if (tab === 'team') return ownerTeam();
+}
+function workers() { return OWN.employees.filter(e => e.role !== 'Owner'); }
+
+ 
+async function ownerWeek(start) {
+  OWN.weekStart = start;
+  ownerShell('week', '<div class="loading">Loading…</div>');
+  try { renderWeek(await call('adminWeek', S.pin, start)); }
+  catch (err) { const m = ownerErr(err); if (m) pane('<div class="err">' + esc(m) + '</div>'); }
+}
+
+function renderWeek(w) {
+  const flash = flashHTML();
+  const days = [];
+  for (let i = 0; i < 7; i++) days.push(addDays(w.start, i));
+  let missing = 0;
+  const body = w.rows.map(r => {
+    const cells = r.days.map((v, i) => {
+      if (v) return '<td class="ok">' + num(v) + '</td>';
+      if (days[i] < w.today && r.active) { missing++; return '<td class="miss" title="No hours sent">–</td>'; }
+      return '<td class="fut"></td>';
+    }).join('');
+    return '<tr><td class="l"><button class="linkbtn" onclick="ownerEntries({from:\'' + w.start + '\',to:\'' + w.end + '\',name:' + esc(JSON.stringify(r.name)) + ',q:\'\'})">' + esc(r.name) + '</button>' +
+      (r.unknown ? ' <span class="pill off">not on Team</span>' : '') + '</td>' + cells +
+      '<td' + (r.total > 40 ? ' class="over" title="Over 40 hours"' : '') + '>' + num(r.total) + '</td>' +
+      '<td>' + (r.rate ? money(r.rate) : '<span class="muted">—</span>') + '</td>' +
+      '<td>' + (r.rate ? money(r.pay) : '<span class="muted">set rate</span>') + '</td></tr>';
+  }).join('');
+  const dayTotals = days.map((d, i) => w.rows.reduce((s, r) => s + r.days[i], 0));
+
+  pane(flash +
+    '<div class="period">' +
+      '<button class="arrow" aria-label="previous week" onclick="ownerWeek(\'' + addDays(w.start, -7) + '\')">‹</button>' +
+      '<div class="ptitle">Week of ' + mdy(w.start) + ' – ' + mdy(w.end) + '<small>Paid ' + EN.daysLong[parse(w.payDate).getDay()] + ', ' + mdy(w.payDate) + '</small></div>' +
+      '<button class="arrow" aria-label="next week" onclick="ownerWeek(\'' + addDays(w.start, 7) + '\')"' + (w.start >= curStart ? ' disabled' : '') + '>›</button>' +
+    '</div>' +
+    '<div class="stats">' +
+      '<div class="stat"><b>' + num(w.totalHours) + '</b><span>Total hours</span></div>' +
+      '<div class="stat"><b>' + money(w.totalPay) + '</b><span>Estimated payroll</span></div>' +
+      '<div class="stat' + (missing ? ' alert' : '') + '"><b>' + missing + '</b><span>Past days with no hours</span></div>' +
+    '</div>' +
+    (w.rows.length ?
+      '<div class="tablewrap"><table class="grid"><thead><tr><th class="l">Employee</th>' +
+        days.map(d => '<th>' + fmtEn(d) + '</th>').join('') + '<th>Total</th><th>Rate</th><th>Pay</th></tr></thead>' +
+        '<tbody>' + body + '</tbody><tfoot><tr><td class="l">All</td>' + dayTotals.map(v => '<td>' + (v ? num(v) : '') + '</td>').join('') +
+        '<td>' + num(w.totalHours) + '</td><td></td><td>' + money(w.totalPay) + '</td></tr></tfoot></table></div>'
+      : '<div class="card muted">No employees yet. Add them on the Team tab.</div>') +
+    '<p class="note">Orange dashes are past days with no hours sent (days off show this too). Tap a name to see that person\'s entries. ' +
+    'Pay is a straight-time estimate: hours × rate, before taxes, with no overtime.</p>'
+  );
+}
+
+ 
+function rangeFor(key) {
+  const d = parse(today);
+  if (key === 'week') return [curStart, addDays(curStart, 6)];
+  if (key === 'lastweek') return [addDays(curStart, -7), addDays(curStart, -1)];
+  if (key === 'month') return [today.slice(0, 8) + '01', today];
+  if (key === 'lastmonth') {
+    const a = new Date(d.getFullYear(), d.getMonth() - 1, 1), b = new Date(d.getFullYear(), d.getMonth(), 0);
+    return [ymd(a), ymd(b)];
+  }
+  if (key === 'year') return [today.slice(0, 4) + '-01-01', today];
+  return [today, today];
+}
+
+ 
+function ownerReports() { return ownerEntries(); }   
+function groupChoices() {
+  return [['employee', 'Employee'], ['class', 'Class (Farm / Land Services / Horse)']].concat(
+    (OWN.questions || []).filter(q => q.type === 'select' || q.type === 'multi' || q.type === 'yesno').map(q => [q.id, qLabel(q, 'en')]));
+}
+
+function ownerEntries(f) {
+  if (f) OWN.entFilter = Object.assign({ by: (OWN.entFilter && OWN.entFilter.by) || 'employee' }, f);
+  f = OWN.entFilter || (OWN.entFilter = { from: addDays(curStart, -7), to: today, name: '', q: '', by: 'employee' });
+  if (!f.by) f.by = 'employee';
+  ownerShell('entries',
+    flashHTML() +
+    '<div class="card"><div class="filters">' +
+      '<div><label for="e_from">From</label><input type="date" id="e_from" value="' + f.from + '"></div>' +
+      '<div><label for="e_to">To</label><input type="date" id="e_to" value="' + f.to + '"></div>' +
+      '<div><label for="e_name">Employee</label><select id="e_name"><option value="">Everyone</option>' +
+        workers().map(e => '<option' + (e.name.toLowerCase() === String(f.name).toLowerCase() ? ' selected' : '') + '>' + esc(e.name) + '</option>').join('') + '</select></div>' +
+      '<div><label for="e_q">Search words</label><input id="e_q" value="' + esc(f.q) + '" placeholder="tractor, Timbercreek…"></div>' +
+      '<div><label for="e_by">Report: group hours by</label><select id="e_by" onchange="loadEntries()">' +
+        groupChoices().map(g => '<option value="' + esc(g[0]) + '"' + (g[0] === f.by ? ' selected' : '') + '>' + esc(g[1]) + '</option>').join('') + '</select></div>' +
+      '<div><button class="sbtn" style="width:100%" onclick="loadEntries()">Search</button></div>' +
+    '</div><div class="chips">' +
+      [['week', 'This pay week'], ['lastweek', 'Last pay week'], ['month', 'This month'], ['lastmonth', 'Last month'], ['year', 'This year']]
+        .map(p => '<button class="chip" onclick="presetEntries(\'' + p[0] + '\')">' + p[1] + '</button>').join('') +
+    '</div></div>' +
+    '<div id="csv_msg"></div>' +
+    '<div class="toolbar"><h3 style="margin:0">Report</h3><button class="sbtn ghost" id="r_csv" onclick="reportCsv()">⬇ Download report CSV</button></div>' +
+    '<div id="repout"><div class="loading">Loading…</div></div>' +
+    '<div class="toolbar" style="margin-top:22px"><div><h3 style="margin:0">Entries</h3><span id="e_count" class="muted"></span></div><div class="eact" style="margin:0">' +
+      '<button class="sbtn ghost" id="e_csv" onclick="downloadCsv()">⬇ Download entries CSV</button>' +
+      '<button class="sbtn" onclick="ownerEditEntry(\'\')">＋ Add entry for an employee</button></div></div>' +
+    '<div id="entout"><div class="loading">Loading…</div></div>');
+  $('e_q').addEventListener('keydown', ev => { if (ev.key === 'Enter') loadEntries(); });
+  loadEntries();
+}
+function presetEntries(key) { const r = rangeFor(key); $('e_from').value = r[0]; $('e_to').value = r[1]; loadEntries(); }
+
+async function loadEntries() {
+  const f = OWN.entFilter = { from: $('e_from').value, to: $('e_to').value, name: $('e_name').value, q: $('e_q').value.trim(), by: $('e_by').value };
+  OWN.repBy = $('e_by').selectedOptions[0].textContent;
+  $('entout').innerHTML = '<div class="loading">Loading…</div>';
+  $('repout').innerHTML = '<div class="loading">Loading…</div>';
+  try {
+    const both = await Promise.all([call('adminEntries', S.pin, f), call('adminBreakdown', S.pin, f.from, f.to, f.by, f)]);
+    const r = both[0];
+    OWN.entries = {};
+    r.entries.forEach(x => { OWN.entries[x.id] = x; });
+    $('e_count').textContent = r.count + (r.count === 1 ? ' entry' : ' entries') + ' · ' + num(r.totalHours) + ' hours' + (r.more ? ' (showing newest 400)' : '');
+    $('entout').innerHTML = r.entries.length ? r.entries.map(entryCard).join('') : '<div class="card muted">No entries match.</div>';
+    OWN.rep = both[1];
+    renderReport();
+  } catch (err) {
+    const m = ownerErr(err);
+    if (m) { $('entout').innerHTML = '<div class="err">' + esc(m) + '</div>'; $('repout').innerHTML = ''; }
+  }
+}
+
+function filterWords(f) {
+  return mdy(f.from) + ' to ' + mdy(f.to) + (f.name ? ' · ' + f.name : ' · everyone') + (f.q ? ' · search "' + f.q + '"' : '');
+}
+
+function renderReport() {
+  const r = OWN.rep, f = OWN.entFilter;
+  if (!r || !r.groups.length) { $('repout').innerHTML = '<div class="card muted">No hours match these filters.</div>'; return; }
+  const max = r.groups.reduce((m, g) => Math.max(m, g.hours), 0) || 1;
+  $('repout').innerHTML =
+    '<div class="tablewrap"><table class="grid"><thead><tr><th class="l">' + esc(OWN.repBy) + '</th><th>Hours</th><th>Share</th><th>Entries</th><th class="l barcell"></th></tr></thead><tbody>' +
+    r.groups.map(g => '<tr><td class="l">' + esc(g.value) + '</td><td>' + num(g.hours) + '</td><td>' + Math.round(g.hours / (r.total || 1) * 100) + '%</td><td>' + g.count + '</td>' +
+      '<td class="l barcell"><div class="bar" style="width:' + (g.hours / max * 100).toFixed(1) + '%"></div></td></tr>').join('') +
+    '</tbody><tfoot><tr><td class="l">Total</td><td>' + num(r.total) + '</td><td>100%</td><td>' + r.count + '</td><td></td></tr></tfoot></table></div>' +
+    '<p class="note">Built from the entries below: ' + esc(filterWords(f)) + '.' +
+      (((OWN.questions || []).find(q => q.id === f.by) || {}).type === 'multi' ? ' This question allows several answers, so an entry\'s hours count under each box that was checked and the rows add up to more than the total.' : '') + '</p>';
+}
+
+ 
+function reportCsv() {
+  const r = OWN.rep, f = OWN.entFilter;
+  if (!r || !r.groups.length) return;
+  const cell = s => { s = s == null ? '' : String(s); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const lines = [cell('Hours report: ' + filterWords(f)), '',
+    [OWN.repBy, 'Hours', 'Share', 'Entries'].map(cell).join(',')];
+  r.groups.forEach(g => lines.push([g.value, num(g.hours), Math.round(g.hours / (r.total || 1) * 100) + '%', g.count].map(cell).join(',')));
+  lines.push(['Total', num(r.total), '100%', r.count].map(cell).join(','));
+  const csv = String.fromCharCode(0xFEFF) + lines.join('\r\n');
+  const filename = ('report_by-' + OWN.repBy + '_' + f.from + '_to_' + f.to + (f.name ? '_' + f.name : '')).replace(/[^a-z0-9_.-]+/gi, '-') + '.csv';
+  try {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+  } catch (e) {}
+  OWN.repPending = { filename: filename, csv: csv };
+  $('csv_msg').innerHTML = '<p class="note" style="margin:0 0 12px">Report exported to <b>' + esc(filename) + '</b>. ' +
+    'Didn\'t download? <button class="linkbtn" onclick="reportToDrive(this)">Save it to your Google Drive instead</button>.</p>';
+}
+async function reportToDrive(btn) {
+  btn.disabled = true;
+  btn.textContent = 'Saving to Drive…';
+  try {
+    const r = await call('adminSaveTextToDrive', S.pin, OWN.repPending.filename, OWN.repPending.csv);
+    $('csv_msg').innerHTML = '<p class="note" style="margin:0 0 12px">Saved to your Google Drive: <a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.filename) + '</a></p>';
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = 'Save it to your Google Drive instead';
+    const m = ownerErr(err);
+    if (m) $('csv_msg').innerHTML = '<div class="err" style="margin:0 0 12px">' + esc(m) + '</div>';
+  }
+}
+
+function currentEntryFilter() {
+  return { from: $('e_from').value, to: $('e_to').value, name: $('e_name').value, q: $('e_q').value.trim() };
+}
+
+ 
+async function downloadCsv() {
+  const btn = $('e_csv');
+  btn.disabled = true;
+  btn.textContent = 'Preparing…';
+  try {
+    const r = await call('adminExportCsv', S.pin, currentEntryFilter());
+    const blob = new Blob([r.csv], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = r.filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    $('csv_msg').innerHTML = '<p class="note" style="margin:0 0 12px">' + r.count + ' rows exported to <b>' + esc(r.filename) + '</b>. ' +
+      'Didn\'t download? <button class="linkbtn" onclick="csvToDrive(this)">Save it to your Google Drive instead</button>.</p>';
+  } catch (err) {
+    const m = ownerErr(err);
+    if (m) $('csv_msg').innerHTML = '<div class="err" style="margin:0 0 12px">' + esc(m) + '</div>';
+  }
+  btn.disabled = false;
+  btn.textContent = '⬇ Download CSV';
+}
+
+async function csvToDrive(btn) {
+  btn.disabled = true;
+  btn.textContent = 'Saving to Drive…';
+  try {
+    const r = await call('adminSaveCsvToDrive', S.pin, currentEntryFilter());
+    $('csv_msg').innerHTML = '<p class="note" style="margin:0 0 12px">Saved to your Google Drive: <a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.filename) + '</a></p>';
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = 'Save it to your Google Drive instead';
+    const m = ownerErr(err);
+    if (m) $('csv_msg').innerHTML = '<div class="err" style="margin:0 0 12px">' + esc(m) + '</div>';
+  }
+}
+
+function entryCard(x) {
+  const rows = (x.cls ? '<dt>Class</dt><dd>' + esc(x.cls) + '</dd>' : '') + OWN.questions.filter(q => x.answers[q.id]).map(q =>
+    '<dt>' + esc(qLabel(q, 'en')) + '</dt><dd>' + esc(x.answers[q.id]) + '</dd>').join('');
+  return '<div class="ecard" id="card_' + x.id + '"><div class="ehead"><div><b>' + fmtEn(x.date) + ', ' + mdy(x.date) + '</b> · ' + esc(x.name) + '</div>' +
+    '<span class="badge ok">' + hm(x.total) + '</span></div>' + (rows ? '<dl>' + rows + '</dl>' : '') +
+    '<div class="eact"><button class="sbtn ghost" onclick="ownerEditEntry(\'' + x.id + '\')">Edit</button>' +
+    '<button class="sbtn red" onclick="askDelete(\'' + x.id + '\')">Delete</button></div><div id="del_' + x.id + '"></div></div>';
+}
+
+function askDelete(id) {
+  $('del_' + id).innerHTML = '<div class="warn"><p>Delete this entry? This can\'t be undone.</p>' +
+    '<div class="eact"><button class="sbtn red" onclick="doDelete(\'' + id + '\', this)">Yes, delete</button>' +
+    '<button class="sbtn ghost" onclick="$(\'del_' + id + '\').innerHTML=\'\'">Keep it</button></div></div>';
+}
+async function doDelete(id, btn) {
+  btn.disabled = true;
+  try { await call('adminDeleteEntry', S.pin, id); OWN.flash = 'Entry deleted.'; ownerEntries(); }
+  catch (err) { btn.disabled = false; const m = ownerErr(err); if (m) $('del_' + id).innerHTML = '<div class="err">' + esc(m) + '</div>'; }
+}
+
+function ownerEditEntry(id) {
+  const x = id ? OWN.entries[id] : null;
+  const rec = x || { name: OWN.entFilter && OWN.entFilter.name || '', date: today, answers: {} };
+  const qs = OWN.questions.filter(q => q.active || (x && x.answers[q.id]));
+  pane(
+    '<button class="back" onclick="ownerEntries()">‹ Back to entries</button>' +
+    '<h2>' + (x ? 'Fix entry' : 'Add entry for an employee') + '</h2>' +
+    '<div class="card formcard" id="f_form">' +
+      '<label for="f_name">Employee</label><select id="f_name"><option value="">Choose…</option>' +
+        workers().map(e => '<option' + (e.name.toLowerCase() === String(rec.name).toLowerCase() ? ' selected' : '') + '>' + esc(e.name) + '</option>').join('') + '</select>' +
+      '<label for="f_date">Date worked</label><input type="date" id="f_date" value="' + rec.date + '" max="' + today + '">' +
+      qs.map(q => fieldHTML(q, rec.answers[q.id], 'en', EN)).join('') +
+      timeFieldsHTML(EN, x ? { hours: x.hours, minutes: x.minutes } : null) +
+      '<div id="f_msg"></div>' +
+      '<button class="btn" id="f_save" onclick="saveOwnerEntry(\'' + (id || '') + '\')">' + (x ? 'Save changes' : 'Add entry') + '</button>' +
+      '<button class="btn secondary" onclick="ownerEntries()">Cancel</button>' +
+    '</div>');
+  wireConditions(qs);
+  window.scrollTo(0, 0);
+}
+
+async function saveOwnerEntry(id) {
+  const x = id ? OWN.entries[id] : null;
+  const qs = OWN.questions.filter(q => q.active || (x && x.answers[q.id]));
+  const r = readEntryForm(qs, 'en', EN);
+  const name = $('f_name').value;
+  if (!name) r.problem = 'Pick an employee.';
+  if (r.problem) return formMsg('<div class="err">' + esc(r.problem) + '</div>');
+  const rec = Object.assign(r.rec, { id: id, name: name });
+  const btn = $('f_save');
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+  try {
+    await call('adminSaveEntry', S.pin, rec);
+    OWN.flash = id ? 'Changes saved.' : 'Entry added for ' + name + '.';
+    ownerEntries();
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = id ? 'Save changes' : 'Add entry';
+    const m = ownerErr(err);
+    if (m) formMsg('<div class="err">' + esc(m) + '</div>');
+  }
+}
+
+ 
+function monthRange(offset) {
+  const d = parse(today);
+  const a = new Date(d.getFullYear(), d.getMonth() + offset, 1), b = new Date(d.getFullYear(), d.getMonth() + offset + 1, 0);
+  return [ymd(a), ymd(b) > today ? today : ymd(b)];
+}
+
+function ownerBilling() {
+  const f = OWN.billFilter || (OWN.billFilter = { from: monthRange(0)[0], to: monthRange(0)[1], cls: 'Land Services' });
+  ownerShell('billing',
+    '<div class="card"><div class="filters">' +
+      '<div><label for="b_from">From</label><input type="date" id="b_from" value="' + f.from + '"></div>' +
+      '<div><label for="b_to">To</label><input type="date" id="b_to" value="' + f.to + '"></div>' +
+      '<div><label for="b_cls">Class</label><select id="b_cls">' +
+        [['Land Services', 'Land Services'], ['Farm', 'Farm'], ['Horse', 'Horse'], ['', 'All classes'], ['(none)', 'Not coded yet']]
+          .map(o => '<option value="' + esc(o[0]) + '"' + (o[0] === f.cls ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div>' +
+      '<div><button class="sbtn" style="width:100%" onclick="runBilling()">Show</button></div>' +
+    '</div><div class="chips">' +
+      '<button class="chip" onclick="billPreset(0)">This month</button>' +
+      '<button class="chip" onclick="billPreset(-1)">Last month</button>' +
+      '<button class="chip" onclick="billPreset(-2)">2 months ago</button>' +
+    '</div></div><div id="b_msg"></div><div id="billout"><div class="loading">Loading…</div></div>');
+  runBilling();
+}
+function billPreset(off) { const r = monthRange(off); $('b_from').value = r[0]; $('b_to').value = r[1]; runBilling(); }
+
+ 
+function billCols() {
+  return OWN.questions.filter(q => q.id !== 'job');
+}
+function jobOf(x) { return (x.answers && x.answers.job) || '(no job)'; }
+const SHORT_LABELS = { property: 'Property', did: 'Work done', horse: 'Horse work', equip: 'Equipment', mat: 'Materials' };
+function billLabel(q) { return SHORT_LABELS[q.id] || qLabel(q, 'en'); }
+
+async function runBilling() {
+  const f = OWN.billFilter = { from: $('b_from').value, to: $('b_to').value, cls: $('b_cls').value };
+  $('billout').innerHTML = '<div class="loading">Loading…</div>';
+  $('b_msg').innerHTML = '';
+  try {
+    if (!OWN.questions || !OWN.questions.length || !OWN.questions[0].hasOwnProperty('classes')) OWN.questions = await call('adminGetQuestions', S.pin);
+    OWN.bill = await call('adminBilling', S.pin, f.from, f.to, f.cls);
+    renderBilling();
+  } catch (err) { const m = ownerErr(err); if (m) $('billout').innerHTML = '<div class="err">' + esc(m) + '</div>'; }
+}
+
+function renderBilling() {
+  const f = OWN.billFilter, list = OWN.bill || [];
+  const jobQ = OWN.questions.find(q => q.id === 'job');
+  const coded = jobQ && Object.keys(jobQ.classes || {}).length;
+  if (!list.length) {
+    $('billout').innerHTML = '<div class="card muted">No hours for ' + (f.cls === '' ? 'any class' : f.cls === '(none)' ? 'uncoded jobs' : esc(f.cls)) +
+      ' from ' + mdy(f.from) + ' to ' + mdy(f.to) + '.' +
+      (!coded && f.cls && f.cls !== '(none)' ? ' None of your job names are coded to a Class yet. Go to <b>Questions → Job name → Edit</b> and pick a Class for each job.' : '') + '</div>';
+    return;
+  }
+  const names = [...new Set(list.map(x => x.name))].sort((a, b) => a.localeCompare(b));
+  const jobs = {};
+  list.forEach(x => { const j = jobOf(x); (jobs[j] = jobs[j] || []).push(x); });
+  const jobNames = Object.keys(jobs).sort((a, b) => a.localeCompare(b));
+  const sum = arr => arr.reduce((s, x) => s + x.total, 0);
+  const grand = sum(list);
+  OWN.billJobs = jobs; OWN.billJobNames = jobNames;
+
+  
+  const pivot = '<div class="tablewrap"><table class="grid"><thead><tr><th class="l">Job name</th>' +
+    names.map(n => '<th>' + esc(n) + '</th>').join('') + '<th>Total hours</th><th>Entries</th></tr></thead><tbody>' +
+    jobNames.map((j, i) => '<tr><td class="l"><button class="linkbtn" onclick="openJob(' + i + ')">' + esc(j) + '</button></td>' +
+      names.map(n => { const v = sum(jobs[j].filter(x => x.name === n)); return '<td>' + (v ? num(v) : '') + '</td>'; }).join('') +
+      '<td><b>' + num(sum(jobs[j])) + '</b></td><td>' + jobs[j].length + '</td></tr>').join('') +
+    '</tbody><tfoot><tr><td class="l">Grand total</td>' + names.map(n => '<td>' + num(sum(list.filter(x => x.name === n))) + '</td>').join('') +
+    '<td>' + num(grand) + '</td><td>' + list.length + '</td></tr></tfoot></table></div>';
+
+  const cols = billCols();
+  const matQ = OWN.questions.find(q => q.id === 'mat');
+  const details = jobNames.map((j, i) => {
+    const rows = jobs[j].slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.name.localeCompare(b.name)));
+    const mats = {};
+    if (matQ) rows.forEach(x => splitMulti(x.answers[matQ.id]).forEach(m => { if (!/^ninguno|none$/i.test(m)) mats[m] = (mats[m] || 0) + 1; }));
+    const matList = Object.keys(mats).sort((a, b) => mats[b] - mats[a]);
+    const shown = cols.filter(q => rows.some(x => x.answers[q.id]));
+    return '<details class="bjob" id="bj_' + i + '"><summary><span><b>' + esc(j) + '</b><br><span class="muted">' +
+        [...new Set(rows.map(x => x.name))].join(', ') + '</span></span>' +
+        '<span class="badge ok">' + num(sum(rows)) + ' h · ' + rows.length + (rows.length === 1 ? ' entry' : ' entries') + '</span></summary>' +
+      '<div class="inner">' +
+        (matQ ? '<div class="eyebrow">Materials used</div><div class="mats">' +
+          (matList.length ? matList.map(m => '<span class="mat">' + esc(m) + (mats[m] > 1 ? ' ×' + mats[m] : '') + '</span>').join('') : '<span class="muted">None</span>') + '</div>' : '') +
+        '<div class="tablewrap"><table class="grid"><thead><tr><th class="l">Date</th><th class="l">Employee</th><th>Hours</th>' +
+          shown.map(q => '<th class="l">' + esc(billLabel(q)) + '</th>').join('') + '</tr></thead><tbody>' +
+          rows.map(x => '<tr><td class="l">' + fmtEn(x.date) + '</td><td class="l">' + esc(x.name) + '</td><td>' + num(x.total) + '</td>' +
+            shown.map(q => '<td class="wrap">' + esc(x.answers[q.id] || '') + '</td>').join('') + '</tr>').join('') +
+        '</tbody><tfoot><tr><td class="l" colspan="2">Total for ' + esc(j) + '</td><td>' + num(sum(rows)) + '</td><td colspan="' + shown.length + '"></td></tr></tfoot></table></div>' +
+        '<div class="eact"><button class="sbtn ghost" onclick="billCsv(' + i + ', this)">⬇ Download ' + esc(j) + ' CSV</button>' +
+          '<button class="sbtn" onclick="fieldTicket(' + i + ', this)">🖨 Print Project Field Ticket</button></div>' +
+      '</div></details>';
+  }).join('');
+
+  $('billout').innerHTML =
+    '<div class="stats">' +
+      '<div class="stat"><b>' + num(grand) + '</b><span>Total hours</span></div>' +
+      '<div class="stat"><b>' + jobNames.length + '</b><span>Jobs</span></div>' +
+      '<div class="stat"><b>' + list.length + '</b><span>Entries</span></div>' +
+    '</div>' +
+    '<div class="toolbar"><h3 style="margin:0">Hours by job</h3><button class="sbtn ghost" onclick="billCsv(-1, this)">⬇ Download all as CSV</button></div>' +
+    pivot +
+    '<h3 style="margin:22px 0 10px">Job details</h3><p class="note" style="margin:-4px 0 12px">Tap a job to see each day\'s work, equipment and materials.</p>' +
+    details;
+}
+
+function openJob(i) {
+  const d = $('bj_' + i);
+  if (!d) return;
+  d.open = true;
+  d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+ 
+async function billCsv(i, btn) {
+  const f = OWN.billFilter, cols = billCols();
+  const jobs = i < 0 ? OWN.billJobNames : [OWN.billJobNames[i]];
+  const cell = s => { s = s == null ? '' : String(s); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const lines = [['Job Name', 'Date', 'Employee', 'Class'].concat(cols.map(billLabel)).concat(['Hours']).map(cell).join(',')];
+  jobs.forEach(j => OWN.billJobs[j].slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).forEach(x => {
+    lines.push([j, mdy(x.date), x.name, x.cls].concat(cols.map(q => x.answers[q.id] || '')).concat([num(x.total)]).map(cell).join(','));
+  }));
+  jobs.forEach(j => lines.push(['Total ' + j, '', '', ''].concat(cols.map(() => '')).concat([num(OWN.billJobs[j].reduce((s, x) => s + x.total, 0))]).map(cell).join(',')));
+  const csv = '\ufeff' + lines.join('\r\n');
+  const filename = 'billing_' + (i < 0 ? (f.cls || 'all').replace(/[^a-z0-9]+/gi, '-') : jobs[0].replace(/[^a-z0-9]+/gi, '-')) + '_' + f.from + '_to_' + f.to + '.csv';
+  try {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+  } catch (e) {}
+  OWN.billPending = { filename: filename, csv: csv };
+  $('b_msg').innerHTML = '<p class="note" style="margin:0 0 12px">Exported <b>' + esc(filename) + '</b>. ' +
+    'Didn\'t download? <button class="linkbtn" onclick="billToDrive(this)">Save it to your Google Drive instead</button>.</p>';
+  $('b_msg').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+ 
+async function fieldTicket(i, btn) {
+  const f = OWN.billFilter, job = OWN.billJobNames[i];
+  const label = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Making the PDF…';
+  $('b_msg').innerHTML = '';
+  try {
+    const r = await call('adminFieldTicket', S.pin, job, f.from, f.to, f.cls);
+    try {
+      const bin = atob(r.b64), bytes = new Uint8Array(bin.length);
+      for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+      a.download = r.filename;
+      document.body.appendChild(a); a.click(); a.remove();
+    } catch (e) {}
+    $('b_msg').innerHTML = '<div class="card" style="margin:0 0 12px"><b>Field ticket ready:</b> ' + esc(job) + ' · ' + num(r.total) + ' hours · ' + r.count +
+      (r.count === 1 ? ' entry' : ' entries') + '<br><a href="' + esc(r.url) + '" target="_blank" rel="noopener">Open the PDF</a> to print or download it. ' +
+      '<span class="muted">It\'s also saved in the "Field Tickets" folder in your Google Drive.</span></div>';
+    $('b_msg').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } catch (err) {
+    const m = ownerErr(err);
+    if (m) $('b_msg').innerHTML = '<div class="err" style="margin:0 0 12px">' + esc(m) + '</div>';
+  }
+  btn.disabled = false;
+  btn.textContent = label;
+}
+async function billToDrive(btn) {
+  btn.disabled = true;
+  btn.textContent = 'Saving to Drive…';
+  try {
+    const r = await call('adminSaveTextToDrive', S.pin, OWN.billPending.filename, OWN.billPending.csv);
+    $('b_msg').innerHTML = '<p class="note" style="margin:0 0 12px">Saved to your Google Drive: <a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.filename) + '</a></p>';
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = 'Save it to your Google Drive instead';
+    const m = ownerErr(err);
+    if (m) $('b_msg').innerHTML = '<div class="err" style="margin:0 0 12px">' + esc(m) + '</div>';
+  }
+}
+
+ 
+const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function monthName(ym, short) { const m = MONTHS_EN[Number(ym.slice(5, 7)) - 1]; return short ? m.slice(0, 3) : m; }
+
+function ownerMonthEnd() {
+  const y = Number(today.slice(0, 4));
+  if (!OWN.meYear) {
+    const last = monthRange(-1)[0];                       
+    OWN.meYear = Number(last.slice(0, 4)) === y - 1 && last.slice(5, 7) !== '12' ? y - 1 : y;
+    OWN.meMonth = last.slice(0, 7);
+    OWN.meMode = 'hours';
+  }
+  const years = [];
+  for (let v = y; v >= Math.min(2025, OWN.meYear); v--) years.push(v);
+  ownerShell('month',
+    '<div class="card"><div class="filters">' +
+      '<div><label for="m_year">Year</label><select id="m_year" onchange="OWN.meYear = Number(this.value); runMonthEnd()">' +
+        years.map(v => '<option' + (v === OWN.meYear ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></div>' +
+      '<div><label>Show</label><div class="chips" style="margin:0">' +
+        '<button class="chip' + (OWN.meMode === 'hours' ? ' on' : '') + '" onclick="OWN.meMode=\'hours\'; renderMonthEnd(); this.parentNode.querySelectorAll(\'.chip\').forEach(b => b.classList.toggle(\'on\', b === this))">Hours</button>' +
+        '<button class="chip' + (OWN.meMode === 'pay' ? ' on' : '') + '" onclick="OWN.meMode=\'pay\'; renderMonthEnd(); this.parentNode.querySelectorAll(\'.chip\').forEach(b => b.classList.toggle(\'on\', b === this))">Labor cost ($)</button>' +
+      '</div></div>' +
+    '</div></div><div id="m_msg"></div><div id="meout"><div class="loading">Loading…</div></div>');
+  runMonthEnd();
+}
+
+async function runMonthEnd() {
+  $('meout').innerHTML = '<div class="loading">Loading…</div>';
+  $('m_msg').innerHTML = '';
+  try {
+    OWN.me = await call('adminMonthEnd', S.pin, OWN.meYear);
+    if (OWN.me.months.indexOf(OWN.meMonth) < 0) {
+      const past = OWN.me.months.filter(m => m < today.slice(0, 7));
+      OWN.meMonth = past.length ? past[past.length - 1] : OWN.me.months[0];
+    }
+    renderMonthEnd();
+  } catch (err) { const m = ownerErr(err); if (m) $('meout').innerHTML = '<div class="err">' + esc(m) + '</div>'; }
+}
+
+ 
+function monthEndRows() {
+  const d = OWN.me, pay = OWN.meMode === 'pay', n = d.months.length;
+  const zero = () => d.months.map(() => 0);
+  const rows = [], byCls = {};
+  const clsList = d.classes.slice().sort().concat(['']);   
+  d.people.forEach(p => {
+    const tot = zero();
+    clsList.forEach(c => {
+      const h = p.hours[c];
+      if (!h && c === '') return;                         
+      const v = (h || zero()).map(x => pay ? x * p.rate : x);
+      rows.push([c || 'Not coded', v, 'cls', c]);
+      v.forEach((x, i) => { tot[i] += x; });
+      const b = byCls[c] || (byCls[c] = zero());
+      v.forEach((x, i) => { b[i] += x; });
+    });
+    rows.push([p.name + (pay && !p.rate ? ' (no pay rate)' : ''), tot, 'emp']);
+  });
+  const grand = zero();
+  const foot = clsList.filter(c => byCls[c]).map(c => {
+    byCls[c].forEach((x, i) => { grand[i] += x; });
+    return ['All ' + (c || 'not coded'), byCls[c], 'tot', c];
+  });
+  foot.push(['Grand total', grand, 'tot']);
+  return { rows: rows, foot: foot, n: n };
+}
+
+function renderMonthEnd() {
+  const d = OWN.me;
+  if (!d) return;
+  const pay = OWN.meMode === 'pay', r = monthEndRows();
+  const fmt = v => (pay ? '$' : '') + Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const cur = today.slice(0, 7), mi = d.months.indexOf(OWN.meMonth);
+  const sumRow = v => v.reduce((s, x) => s + x, 0);
+  const cell = (v, i, extra) => {
+    const fut = d.months[i] > cur;
+    return '<td class="' + (i === mi ? 'hl ' : '') + (fut || !v ? 'z ' : '') + (extra || '') + '">' + (fut && !v ? '' : fmt(v)) + '</td>';
+  };
+  
+  const shown = [];
+  let group = [];
+  r.rows.forEach(row => { if (row[2] === 'emp') { shown.push(row); shown.push.apply(shown, group); group = []; } else group.push(row); });
+  const line = row => '<tr' + (row[2] === 'emp' ? ' class="emp"' : '') + '><td class="l stick' + (row[2] === 'cls' ? ' sub' : '') + '">' + esc(row[0]) + '</td>' +
+    row[1].map((v, i) => cell(v, i)).join('') + '<td><b>' + fmt(sumRow(row[1])) + '</b></td></tr>';
+
+  
+  const tot = r.foot[r.foot.length - 1][1][mi] || 0;
+  const cards = r.foot.slice(0, -1).map(f => {
+    const v = f[1][mi] || 0;
+    return '<div class="stat' + (f[3] === '' && v ? ' alert' : '') + '"><b>' + fmt(v) + '</b><span>' + esc(f[3] || 'Not coded') +
+      (tot ? ' · ' + Math.round(v / tot * 100) + '%' : '') + '</span></div>';
+  }).join('');
+  const uncoded = r.foot.find(f => f[3] === '');
+  const uncodedMonth = uncoded ? uncoded[1][mi] : 0;
+
+  $('meout').innerHTML =
+    '<div class="toolbar"><h3 style="margin:0">' + monthName(OWN.meMonth) + ' ' + OWN.meMonth.slice(0, 4) + '</h3>' +
+      '<select style="width:auto;padding:8px" onchange="OWN.meMonth=this.value; renderMonthEnd()" aria-label="Month to close">' +
+        d.months.map(m => '<option value="' + m + '"' + (m === OWN.meMonth ? ' selected' : '') + (m > cur ? ' disabled' : '') + '>' + monthName(m) + ' ' + m.slice(0, 4) + '</option>').join('') +
+      '</select></div>' +
+    '<div class="stats">' + cards + '<div class="stat"><b>' + fmt(tot) + '</b><span>Total</span></div></div>' +
+    (uncodedMonth ? '<div class="warn" style="margin-bottom:14px"><p style="margin:0">' + fmt(uncodedMonth) + (pay ? '' : ' hours') +
+      ' this month aren\'t coded to Farm, Horse or Land Services yet. To fix it, go to <b>Questions → Job name → Edit</b> and pick a Class for each job. ' +
+      'Every past entry updates by itself. <b>Billing → Class: Not coded yet</b> shows which jobs they are.</p></div>' : '') +
+    '<div class="toolbar"><h3 style="margin:0">' + (pay ? 'Labor cost' : 'Hours') + ' by month</h3>' +
+      '<button class="sbtn ghost" onclick="monthEndCsv()">⬇ Download CSV</button></div>' +
+    '<div class="tablewrap"><table class="grid tight"><thead><tr><th class="l stick">Employee / Class</th>' +
+      d.months.map((m, i) => '<th class="' + (i === mi ? 'hl' : '') + '">' + monthName(m, true) + (i === 0 || m.slice(5) === '01' ? ' ' + m.slice(0, 4) : '') + '</th>').join('') +
+      '<th>Total</th></tr></thead><tbody>' + shown.map(line).join('') + '</tbody>' +
+      '<tfoot>' + r.foot.map(row => '<tr><td class="l stick">' + esc(row[0]) + '</td>' + row[1].map((v, i) => cell(v, i)).join('') +
+        '<td>' + fmt(sumRow(row[1])) + '</td></tr>').join('') + '</tfoot></table></div>' +
+    '<p class="note">Hours are counted in the month the work was done (not the pay date). Pick a month in the menu above to change the highlighted column.' +
+      (pay ? ' Labor cost = hours × each person\'s current pay rate on the Team tab.' : '') + '</p>';
+}
+
+function monthEndCsv() {
+  const d = OWN.me, r = monthEndRows(), pay = OWN.meMode === 'pay';
+  const cell = s => { s = s == null ? '' : String(s); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const lines = [[pay ? 'Labor cost ($)' : 'Hours'].concat(d.months.map(m => monthName(m) + ' ' + m.slice(0, 4))).concat(['Total']).map(cell).join(',')];
+  r.rows.concat([['', d.months.map(() => ''), 'gap']]).concat(r.foot).forEach(row => {
+    lines.push([(row[2] === 'cls' ? '    ' : '') + row[0]].concat(row[1].map(v => v === '' ? '' : Number(v).toFixed(2)))
+      .concat([row[2] === 'gap' ? '' : row[1].reduce((s, x) => s + x, 0).toFixed(2)]).map(cell).join(','));
+  });
+  const csv = String.fromCharCode(0xFEFF) + lines.join('\r\n');
+  const filename = 'month-end_' + (pay ? 'labor-cost_' : 'hours_') + d.year + '.csv';
+  try {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+  } catch (e) {}
+  OWN.billPending = { filename: filename, csv: csv };
+  $('m_msg').innerHTML = '<p class="note" style="margin:0 0 12px">Exported <b>' + esc(filename) + '</b>. ' +
+    'Didn\'t download? <button class="linkbtn" onclick="meToDrive(this)">Save it to your Google Drive instead</button>.</p>';
+}
+async function meToDrive(btn) {
+  btn.disabled = true;
+  btn.textContent = 'Saving to Drive…';
+  try {
+    const r = await call('adminSaveTextToDrive', S.pin, OWN.billPending.filename, OWN.billPending.csv);
+    $('m_msg').innerHTML = '<p class="note" style="margin:0 0 12px">Saved to your Google Drive: <a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.filename) + '</a></p>';
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = 'Save it to your Google Drive instead';
+    const m = ownerErr(err);
+    if (m) $('m_msg').innerHTML = '<div class="err" style="margin:0 0 12px">' + esc(m) + '</div>';
+  }
+}
+
+ 
+async function ownerOther() {
+  ownerShell('other', '<div class="loading">Loading…</div>');
+  try {
+    OWN.questions = await call('adminGetQuestions', S.pin);
+    OWN.others = await call('adminOtherAnswers', S.pin);
+    renderOther();
+  } catch (err) { const m = ownerErr(err); if (m) pane('<div class="err">' + esc(m) + '</div>'); }
+}
+
+function renderOther() {
+  const all = (OWN.others || []).map((g, i) => Object.assign({ i: i }, g));
+  const list = all.filter(g => !g.dismissed), hidden = all.filter(g => g.dismissed);
+  pane(flashHTML() +
+    '<p class="fixed" style="margin:0 0 14px">When employees pick "Other," they type what it was. Add the ones that keep coming up to the dropdown, ' +
+    'so next time they can pick them. Entries that already typed it are updated to the new choice. ' +
+    '<b>Dismiss</b> hides one from this list without changing the entry.</p>' +
+    (list.length ? list.map(g => {
+      const i = g.i;
+      const q = OWN.questions.find(x => x.id === g.qid) || { label: g.qid };
+      const tagging = q.id === 'job' || Object.keys(q.classes || {}).length;
+      return '<div class="ecard"><div class="ehead"><div><span class="muted">' + esc(qLabel(q, 'en')) + '</span><br><b>"' + esc(g.text) + '"</b></div>' +
+        '<span class="badge ok">' + g.count + (g.count === 1 ? ' entry' : ' entries') + '</span></div>' +
+        '<p class="note" style="margin:6px 0 0">' + num(g.hours) + ' hours · ' + esc(g.names.join(', ')) + '</p>' +
+        '<div class="filters" style="margin-top:10px">' +
+          '<div><label for="on_' + i + '">Name in the dropdown</label><input id="on_' + i + '" value="' + esc(g.text) + '"></div>' +
+          (tagging ? '<div><label for="oc_' + i + '">Class</label><select id="oc_' + i + '"><option value="">—</option>' +
+            CLASSES.map(c => '<option>' + c + '</option>').join('') + '</select></div>' : '') +
+          '<div><button class="sbtn" style="width:100%" onclick="promoteOther(' + i + ', this)">Add to dropdown</button></div>' +
+          '<div><button class="sbtn ghost" style="width:100%" onclick="dismissOther(' + i + ', false, this)">Dismiss</button></div>' +
+        '</div><div id="om_' + i + '"></div></div>';
+    }).join('') : '<div class="card muted">No "Other" answers waiting. When employees type one, it shows up here.</div>') +
+    (hidden.length ? '<p style="margin:16px 0 8px"><button class="linkbtn" onclick="OWN.showDismissed = !OWN.showDismissed; renderOther()">' +
+      (OWN.showDismissed ? 'Hide' : 'Show') + ' dismissed (' + hidden.length + ')</button></p>' +
+      (OWN.showDismissed ? hidden.map(g => {
+        const q = OWN.questions.find(x => x.id === g.qid) || { label: g.qid };
+        return '<div class="ecard" style="opacity:.8"><div class="ehead"><div><span class="muted">' + esc(qLabel(q, 'en')) + '</span><br><b>"' + esc(g.text) + '"</b></div>' +
+          '<span class="badge ok">' + g.count + (g.count === 1 ? ' entry' : ' entries') + '</span></div>' +
+          '<div class="eact"><button class="sbtn ghost" onclick="dismissOther(' + g.i + ', true, this)">Restore to list</button></div><div id="om_' + g.i + '"></div></div>';
+      }).join('') : '') : ''));
+}
+
+async function dismissOther(i, undo, btn) {
+  const g = OWN.others[i];
+  btn.disabled = true;
+  try {
+    OWN.others = await call('adminDismissOther', S.pin, g.qid, g.text, undo);
+    OWN.flash = undo ? '"' + g.text + '" is back on the list.' : 'Dismissed "' + g.text + '". The entry was not changed.';
+    renderOther();
+  } catch (err) {
+    btn.disabled = false;
+    const m = ownerErr(err);
+    if (m) $('om_' + i).innerHTML = '<div class="err">' + esc(m) + '</div>';
+  }
+}
+
+async function promoteOther(i, btn) {
+  const g = OWN.others[i];
+  const name = $('on_' + i).value.trim();
+  const cls = $('oc_' + i) ? $('oc_' + i).value : '';
+  if (!name) { $('om_' + i).innerHTML = '<div class="err">Type the name for the new choice.</div>'; return; }
+  btn.disabled = true;
+  btn.textContent = 'Adding…';
+  try {
+    const r = await call('adminPromoteOther', S.pin, g.qid, g.text, name, cls);
+    OWN.questions = r.questions;
+    OWN.flash = 'Added "' + r.name + '" to the dropdown' + (cls ? ' as ' + cls : '') + '. ' + r.updated + ' past ' + (r.updated === 1 ? 'entry' : 'entries') + ' updated.';
+    ownerOther();
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = 'Add to dropdown';
+    const m = ownerErr(err);
+    if (m) $('om_' + i).innerHTML = '<div class="err">' + esc(m) + '</div>';
+  }
+}
+
+ 
+async function ownerQuestions() {
+  ownerShell('questions', '<div class="loading">Loading…</div>');
+  try { OWN.questions = await call('adminGetQuestions', S.pin); renderQuestions(); }
+  catch (err) { const m = ownerErr(err); if (m) pane('<div class="err">' + esc(m) + '</div>'); }
+}
+
+function renderQuestions() {
+  const qs = OWN.questions;
+  pane(flashHTML() +
+    '<div class="toolbar"><span class="fixed">Date and hours are always asked first and last. Everything else is yours to change.</span>' +
+    '<button class="sbtn" onclick="editQuestion(\'\')">＋ Add question</button></div>' +
+    '<div class="card">' + (qs.length ? qs.map((q, i) =>
+      '<div class="qrow"><div class="qmain"><b>' + esc(q.label || q.labelEn) + '</b>' +
+        (q.label && q.labelEn ? ' <span class="muted">/ ' + esc(q.labelEn) + '</span>' : '') +
+        (q.active ? '' : '<span class="pill off">Hidden</span>') +
+        '<div class="qmeta">' + TYPE_NAMES[q.type] + ' · ' + (q.required ? 'Required' : 'Optional') +
+        (HAS_CHOICES(q.type) ? ' · ' + q.options.length + ' choices: ' + esc(q.options.slice(0, 4).join(', ')) + (q.options.length > 4 ? '…' : '') : '') +
+        (Object.keys(q.classes || {}).length ? ' · ' + Object.keys(q.classes).length + ' coded to a Class' : '') + '</div>' +
+        '<div class="qmeta">' + (q.who && q.who.length ? '<b>Only:</b> ' + esc(q.who.join(', ')) : 'Everyone') +
+          (q.showIf ? ' · <b>Only when</b> "' + esc(qLabel(OWN.questions.find(p => p.id === q.showIf.q) || { label: '?' }, 'en')) + '" includes ' + esc(q.showIf.value) : '') + '</div></div>' +
+      '<div class="qbtns"><button class="ibtn" aria-label="Move up" onclick="moveQuestion(\'' + q.id + '\',-1)"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+        '<button class="ibtn" aria-label="Move down" onclick="moveQuestion(\'' + q.id + '\',1)"' + (i === qs.length - 1 ? ' disabled' : '') + '>↓</button>' +
+        '<button class="sbtn ghost" onclick="editQuestion(\'' + q.id + '\')">Edit</button></div></div>').join('')
+      : '<p class="muted">No questions yet.</p>') + '</div>' +
+    '<p class="note">To remove a question, tap Edit. Uncheck "Show on the form" to hide it for now, or tap "Delete this question" to remove it for good. Either way, past answers stay in your spreadsheet.</p>');
+}
+
+async function moveQuestion(id, dir) {
+  try { OWN.questions = await call('adminMoveQuestion', S.pin, id, dir); renderQuestions(); }
+  catch (err) { const m = ownerErr(err); if (m) pane('<div class="err">' + esc(m) + '</div>'); }
+}
+
+function editQuestion(id) {
+  const q = id ? OWN.questions.find(x => x.id === id) : { label: '', labelEn: '', type: 'select', options: [], required: true, active: true, who: [], showIf: null };
+  const who = q.who || [];
+  QE_CLASSES = Object.assign({}, q.classes || {});
+  const useCls = Object.keys(QE_CLASSES).length > 0 || id === 'job';
+  setTimeout(() => { fillCondValues(q.showIf ? q.showIf.value : ''); renderClassBox(); }, 0);
+  pane(
+    '<button class="back" onclick="renderQuestions()">‹ Back to questions</button>' +
+    '<h2>' + (id ? 'Edit question' : 'New question') + '</h2>' +
+    '<div class="card formcard">' +
+      '<label for="qe_label">Question in Spanish <span class="opt">(what employees see)</span></label><input id="qe_label" value="' + esc(q.label) + '" placeholder="¿Usó el camión?">' +
+      '<label for="qe_labelEn">Question in English <span class="opt">(for the English button and your reports)</span></label><input id="qe_labelEn" value="' + esc(q.labelEn) + '" placeholder="Did you use the truck?">' +
+      '<label for="qe_type">Answer type</label><select id="qe_type" onchange="$(\'qe_optbox\').hidden = !HAS_CHOICES(this.value)">' +
+        Object.keys(TYPE_NAMES).map(t => '<option value="' + t + '"' + (t === q.type ? ' selected' : '') + '>' + TYPE_NAMES[t] + '</option>').join('') + '</select>' +
+      '<div id="qe_optbox"' + (HAS_CHOICES(q.type) ? '' : ' hidden') + '><label for="qe_opts">Choices <span class="opt">(one per line)</span></label>' +
+        '<textarea id="qe_opts" style="min-height:150px" oninput="renderClassBox()">' + esc(q.options.join('\n')) + '</textarea>' +
+        '<label class="check-row"><input type="checkbox" id="qe_usecls"' + (useCls ? ' checked' : '') + ' onchange="renderClassBox()"> Code these choices to a Class (Farm / Land Services / Horse)</label>' +
+        '<div id="qe_clslist" class="whobox" hidden></div>' +
+        '<label for="qe_othermode">If they pick "Other"</label><select id="qe_othermode">' +
+          [['type', 'They must type what it was'], ['opt', 'A box to type in, but typing is optional'], ['none', 'No box: just "Other" and move on']]
+            .map(o => '<option value="' + o[0] + '"' + (o[0] === (q.otherBox === false ? 'none' : q.otherOpt ? 'opt' : 'type') ? ' selected' : '') + '>' + o[1] + '</option>').join('') +
+        '</select><p class="note" style="margin:4px 0 0">Only matters if one of the choices is Other.</p></div>' +
+      '<label for="qe_whomode">Who sees this question</label><select id="qe_whomode" onchange="$(\'qe_whobox\').hidden = this.value !== \'some\'">' +
+        '<option value="all"' + (who.length ? '' : ' selected') + '>Everyone</option><option value="some"' + (who.length ? ' selected' : '') + '>Only certain people</option></select>' +
+      '<div id="qe_whobox" class="whobox"' + (who.length ? '' : ' hidden') + '>' +
+        workers().map((e, i) => '<label class="check-row"><input type="checkbox" class="qe_who" value="' + esc(e.name) + '"' +
+          (who.some(n => n.toLowerCase() === e.name.toLowerCase()) ? ' checked' : '') + '> ' + esc(e.name) + (e.active ? '' : ' <span class="opt">(off)</span>') + '</label>').join('') +
+      '</div>' +
+      '<label for="qe_cond">Only ask this when…</label>' +
+      '<select id="qe_cond" onchange="fillCondValues()"><option value="">Always ask it</option>' +
+        OWN.questions.filter(p => p.id !== id && (HAS_CHOICES(p.type) || p.type === 'yesno')).map(p =>
+          '<option value="' + esc(p.id) + '"' + (q.showIf && q.showIf.q === p.id ? ' selected' : '') + '>' + esc(qLabel(p, 'en')) + '</option>').join('') + '</select>' +
+      '<div id="qe_condvalbox" hidden><label for="qe_condval">…the answer includes</label><select id="qe_condval"></select></div>' +
+      '<label class="check-row"><input type="checkbox" id="qe_req"' + (q.required ? ' checked' : '') + '> Required</label>' +
+      '<label class="check-row"><input type="checkbox" id="qe_active"' + (q.active ? ' checked' : '') + '> Show on the form</label>' +
+      '<div id="f_msg"></div>' +
+      '<button class="btn" id="qe_save" onclick="saveQuestion(\'' + (id || '') + '\')">' + (id ? 'Save question' : 'Add question') + '</button>' +
+      '<button class="btn secondary" onclick="renderQuestions()">Cancel</button>' +
+      (id ? '<button class="btn danger" onclick="askDeleteQuestion(\'' + id + '\')">Delete this question</button><div id="qdel"></div>' : '') +
+    '</div>');
+  window.scrollTo(0, 0);
+}
+
+let QE_CLASSES = {};
+function renderClassBox() {
+  const list = $('qe_clslist');
+  if (!list) return;
+  list.querySelectorAll('select[data-c]').forEach(s => { QE_CLASSES[s.getAttribute('data-c')] = s.value; });
+  if (!$('qe_usecls').checked || !HAS_CHOICES($('qe_type').value)) { list.hidden = true; return; }
+  const opts = $('qe_opts').value.split('\n').map(s => s.trim()).filter(Boolean).filter(o => !isOther(o));
+  list.hidden = !opts.length;
+  list.innerHTML = opts.map(o => '<div class="clsrow"><span>' + esc(o) + '</span><select data-c="' + esc(o) + '" aria-label="Class for ' + esc(o) + '">' +
+    '<option value="">—</option>' + CLASSES.map(c => '<option' + (c === QE_CLASSES[o] ? ' selected' : '') + '>' + c + '</option>').join('') + '</select></div>').join('');
+}
+
+function fillCondValues(selected) {
+  const p = OWN.questions.find(x => x.id === $('qe_cond').value);
+  $('qe_condvalbox').hidden = !p;
+  if (!p) return;
+  const vals = p.type === 'yesno' ? ['Yes', 'No'] : p.options;
+  $('qe_condval').innerHTML = vals.map(v => '<option' + (v === selected ? ' selected' : '') + '>' + esc(v) + '</option>').join('');
+}
+
+function askDeleteQuestion(id) {
+  const q = OWN.questions.find(x => x.id === id);
+  const deps = OWN.questions.filter(x => x.showIf && x.showIf.q === id);
+  $('qdel').innerHTML = '<div class="warn"><p>Delete "' + esc(q.label || q.labelEn) + '"?</p>' +
+    'Employees won\'t see it anymore and it leaves this list. Answers already given stay in your spreadsheet and old exports. This can\'t be undone.' +
+    (deps.length ? '<br><br><b>Also:</b> ' + esc(deps.map(d => '"' + (d.label || d.labelEn) + '"').join(', ')) + (deps.length > 1 ? ' depend' : ' depends') + ' on this question and will be asked every time instead.' : '') +
+    '<div class="eact"><button class="sbtn red" onclick="doDeleteQuestion(\'' + id + '\', this)">Yes, delete it</button>' +
+    '<button class="sbtn ghost" onclick="$(\'qdel\').innerHTML=\'\'">Keep it</button></div></div>';
+  $('qdel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+async function doDeleteQuestion(id, btn) {
+  btn.disabled = true;
+  try {
+    OWN.questions = await call('adminDeleteQuestion', S.pin, id);
+    OWN.flash = 'Question deleted.';
+    renderQuestions();
+  } catch (err) {
+    btn.disabled = false;
+    const m = ownerErr(err);
+    if (m) $('qdel').innerHTML = '<div class="err">' + esc(m) + '</div>';
+  }
+}
+
+async function saveQuestion(id) {
+  const q = {
+    id: id, label: $('qe_label').value.trim(), labelEn: $('qe_labelEn').value.trim(), type: $('qe_type').value,
+    options: $('qe_opts').value.split('\n').map(s => s.trim()).filter(Boolean),
+    required: $('qe_req').checked, active: $('qe_active').checked,
+    who: $('qe_whomode').value === 'some' ? Array.prototype.map.call(document.querySelectorAll('.qe_who:checked'), el => el.value) : [],
+    showIf: $('qe_cond').value ? { q: $('qe_cond').value, value: $('qe_condval').value } : null,
+    classes: {},
+    otherOpt: $('qe_othermode').value !== 'type',
+    otherBox: $('qe_othermode').value !== 'none'
+  };
+  if ($('qe_usecls').checked) $('qe_clslist').querySelectorAll('select[data-c]').forEach(s => { if (s.value) q.classes[s.getAttribute('data-c')] = s.value; });
+  if ($('qe_whomode').value === 'some' && !q.who.length) return formMsg('<div class="err">Pick at least one person, or choose Everyone.</div>');
+  if (!q.label && !q.labelEn) return formMsg('<div class="err">Type the question.</div>');
+  if (HAS_CHOICES(q.type) && !q.options.length) return formMsg('<div class="err">Add at least one choice.</div>');
+  const btn = $('qe_save');
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+  try {
+    OWN.questions = await call('adminSaveQuestion', S.pin, q);
+    OWN.flash = id ? 'Question saved. Employees see the change next time they open the app.' : 'Question added. Employees see it next time they open the app.';
+    renderQuestions();
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = id ? 'Save question' : 'Add question';
+    const m = ownerErr(err);
+    if (m) formMsg('<div class="err">' + esc(m) + '</div>');
+  }
+}
+
+ 
+async function ownerTeam() {
+  ownerShell('team', '<div class="loading">Loading…</div>');
+  try { OWN.employees = await call('adminGetEmployees', S.pin); renderTeam(); }
+  catch (err) { const m = ownerErr(err); if (m) pane('<div class="err">' + esc(m) + '</div>'); }
+}
+
+function renderTeam() {
+  const list = OWN.employees.slice().sort((a, b) => (a.role === b.role ? a.name.localeCompare(b.name) : (a.role === 'Owner' ? -1 : 1)));
+  const count = {};
+  OWN.employees.forEach(e => { if (e.active && e.pin) count[e.pin] = (count[e.pin] || 0) + 1; });
+  const dupNames = OWN.employees.filter(e => e.active && count[e.pin] > 1).map(e => e.name);
+  pane(flashHTML() +
+    (dupNames.length ? '<div class="warn" style="margin:0 0 14px"><p>Same PIN: ' + esc(dupNames.join(', ')) + '</p>' +
+      'These people can\'t log in until each has their own PIN. Tap <b>Edit</b>, clear the PIN box, and save to get a new one.</div>' : '') +
+    '<div class="toolbar"><span class="fixed">Everyone uses the same app link and logs in with their own PIN.</span>' +
+    '<button class="sbtn" onclick="editPerson(0)">＋ Add employee</button></div>' +
+    '<div class="tablewrap"><table class="grid"><thead><tr><th class="l">Name</th><th class="l">PIN</th><th>Pay rate</th><th class="l">Status</th><th></th></tr></thead><tbody>' +
+    list.map(e => '<tr><td class="l"><b>' + esc(e.name) + '</b>' + (e.role === 'Owner' ? '<span class="pill own">Owner</span>' : '') + '</td>' +
+      '<td class="l"' + (e.active && count[e.pin] > 1 ? ' style="color:var(--orange);font-weight:800"' : '') + '>' + esc(e.pin) + (e.active && count[e.pin] > 1 ? ' ⚠' : '') + '</td><td>' + (e.rate ? money(e.rate) + '/hr' : '<span class="muted">—</span>') + '</td>' +
+      '<td class="l">' + (e.active ? 'Active' : '<span class="pill off" style="margin:0">Off</span>') + '</td>' +
+      '<td><button class="sbtn ghost" onclick="editPerson(' + e.row + ')">Edit</button></td></tr>').join('') +
+    '</tbody></table></div>' +
+    '<p class="note">Turning someone off stops their PIN right away. Their past hours stay in your records.</p>');
+}
+
+function editPerson(row) {
+  const e = row ? OWN.employees.find(x => x.row === row) : { name: '', pin: '', rate: '', role: 'Employee', active: true };
+  pane(
+    '<button class="back" onclick="renderTeam()">‹ Back to team</button>' +
+    '<h2>' + (row ? 'Edit ' + esc(e.name) : 'Add employee') + '</h2>' +
+    '<div class="card formcard">' +
+      '<label for="te_name">Name</label><input id="te_name" value="' + esc(e.name) + '" placeholder="Bueso-J">' +
+      '<label for="te_pin">PIN <span class="opt">(' + (row ? '4–6 digits' : 'leave blank to make one') + ')</span></label>' +
+        '<input id="te_pin" inputmode="numeric" maxlength="6" value="' + esc(e.pin) + '">' +
+      '<label for="te_rate">Pay rate <span class="opt">($ per hour)</span></label><input id="te_rate" inputmode="decimal" value="' + (e.rate || '') + '" placeholder="15.00">' +
+      '<label for="te_role">Role</label><select id="te_role"><option' + (e.role !== 'Owner' ? ' selected' : '') + '>Employee</option><option' + (e.role === 'Owner' ? ' selected' : '') + '>Owner</option></select>' +
+      '<label class="check-row"><input type="checkbox" id="te_active"' + (e.active ? ' checked' : '') + '> Active (can log in)</label>' +
+      (row ? '<p class="note">Changing a name also updates their past entries.</p>' : '') +
+      '<div id="f_msg"></div>' +
+      '<button class="btn" id="te_save" onclick="savePerson(' + (row || 0) + ')">' + (row ? 'Save' : 'Add employee') + '</button>' +
+      '<button class="btn secondary" onclick="renderTeam()">Cancel</button>' +
+    '</div>');
+  window.scrollTo(0, 0);
+}
+
+async function savePerson(row) {
+  const p = { row: row, name: $('te_name').value.trim(), pin: $('te_pin').value.trim(), rate: $('te_rate').value.trim().replace(/[$,]/g, ''),
+    role: $('te_role').value, active: $('te_active').checked };
+  if (!p.name) return formMsg('<div class="err">Type a name.</div>');
+  if (p.pin && !/^\d{4,6}$/.test(p.pin)) return formMsg('<div class="err">PIN must be 4 to 6 digits.</div>');
+  if (p.rate && isNaN(Number(p.rate))) return formMsg('<div class="err">Pay rate must be a number, like 15.50.</div>');
+  const btn = $('te_save');
+  btn.disabled = true;
+  btn.textContent = 'Saving…';
+  try {
+    const res = await call('adminSaveEmployee', S.pin, p);
+    OWN.employees = res.employees;
+    if (res.yourPin && res.yourPin !== S.pin) {
+      if (recall('pin')) store('pin', res.yourPin);
+      S.pin = res.yourPin;
+    }
+    const saved = res.employees.find(x => x.name.toLowerCase() === p.name.toLowerCase());
+    OWN.flash = row ? 'Saved.' : p.name + ' added. Their PIN is ' + (saved ? saved.pin : '') + '.';
+    renderTeam();
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = row ? 'Save' : 'Add employee';
+    const m = ownerErr(err);
+    if (m) formMsg('<div class="err">' + esc(m) + '</div>');
+  }
+}
+
+ 
+
+
+function fastStart(pin, b) {
+  S = { pin: pin, name: b.name, role: b.role, questions: b.questions || [] };
+  if (S.role === 'Owner') ownerStart(); else home();
+  call('login', pin).then(res => {
+    if (S.pin !== pin) return;
+    const roleChanged = res.role !== S.role;
+    const changed = res.name !== S.name || JSON.stringify(res.questions || []) !== JSON.stringify(S.questions);
+    S.name = res.name; S.role = res.role; S.questions = res.questions || [];
+    store('boot', JSON.stringify({ name: res.name, role: res.role, questions: S.questions }));
+    if (roleChanged) { if (S.role === 'Owner') ownerStart(); else home(); }
+    else if (changed && document.querySelector('.big.add')) home();
+  }).catch(err => {
+    if (S.pin === pin && /BAD_PIN|DUP_PIN/.test(errText(err))) {
+      store('pin', null); store('boot', null);
+      S = { pin: '', name: '', role: '', questions: [] };
+      showLogin(errMsg(err));
+    }
+  });
+}
+
+window.addEventListener('online', () => { pinRefused = false; flushQueue(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) flushQueue(); });
+setInterval(() => { if (qGet(QKEY).length) flushQueue(); }, 20000);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+flushQueue();
+
+const saved = recall('pin');
+let savedBoot = null;
+try { savedBoot = JSON.parse(recall('boot') || 'null'); } catch (e) {}
+if (saved && savedBoot && savedBoot.name) fastStart(saved, savedBoot);
+else if (saved) doLogin(saved);
+else showLogin();
+</script>
+</body>
+</html>
