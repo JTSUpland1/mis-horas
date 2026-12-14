@@ -29,6 +29,7 @@ function doPost(e) {
     let result;
     if (fn === 'apiSubmitQueued') result = apiSubmitQueued_(args[0], args[1], args[2]);
     else if (fn === 'apiPing') result = { time: new Date().toISOString() };
+    else if (fn === 'apiOwnerSnapshot') result = apiOwnerSnapshot_(args[0]);
     else if (API_FUNCTIONS.indexOf(fn) >= 0 && typeof apiRoot_()[fn] === 'function') result = apiRoot_()[fn].apply(null, args);
     else throw new Error('UNKNOWN_ACTION');
     out = { ok: true, result: result === undefined ? null : result };
@@ -36,6 +37,25 @@ function doPost(e) {
     out = { ok: false, error: String((err && err.message) || err) };
   }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/**
+ * Everything the owner screens read, in one trip (owner PIN only). The page keeps it in memory
+ * and works out Week & payroll, Entries & reports, Billing, Month-end and "Other" answers on the
+ * device, so tabs open instantly. Saves still go through the normal functions.
+ */
+function apiOwnerSnapshot_(pin) {
+  owner_(pin);
+  ensureIds_();
+  return {
+    today: todayYmd_(),
+    classes: CLASSES,
+    employees: getEmployees_().map(e => ({ row: e.row, name: e.name, pin: e.code, active: e.active, role: e.role, rate: e.rate })),
+    questions: getQuestions_(true),
+    dismissed: dismissedKeys_(),
+    entries: readEntries_().map(x => ({ row: x.row, id: x.id, name: x.name, date: x.date, hours: x.hours,
+      minutes: x.minutes, total: x.total, answers: x.answers, cls: x.cls }))
+  };
 }
 
 /** The script's global scope, where the app's functions live. */

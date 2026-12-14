@@ -105,6 +105,8 @@
 
    
   body.owner { font-size: 16px; }
+  .snapline { font-size: 13px; color: var(--muted); margin: -10px 0 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .snapline button { font: inherit; font-size: 13px; }
   .tabs { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px 18px; padding: 0 16px 4px; scrollbar-width: none; }
   .tab { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px;
     padding: 10px 16px; font: inherit; font-weight: 700; cursor: pointer; }
@@ -307,7 +309,263 @@ function esc(s) {
 function qLabel(q, lng) { return lng === 'en' ? (q.labelEn || q.label) : (q.label || q.labelEn); }
 function $(id) { return document.getElementById(id); }
 
+/* ===== Owner screens answered on this device =====
+   Line-for-line ports of the server's read-only owner functions (Code.gs), run against one
+   snapshot of the sheet loaded at login. The same text is run inside Apps Script to prove the
+   results match the server exactly. Saves still go to Google. */
+function ol_ymdToUtc(s) { const p = String(s).split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2])); }
+function ol_utcToYmd(d) { return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2); }
+function ol_periodStart(s) { const d = ol_ymdToUtc(s); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() - 5 + 7) % 7)); return ol_utcToYmd(d); }
+function ol_addDays(s, n) { const d = ol_ymdToUtc(s); d.setUTCDate(d.getUTCDate() + n); return ol_utcToYmd(d); }
+function ol_validYmd(s) { s = String(s || ''); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : ''; }
+function ol_round2(n) { return Math.round(n * 100) / 100; }
+function ol_splitMulti(v) { return String(v || '').split(/\s*,\s*/).map(s => s.trim()).filter(Boolean); }
+function ol_otherText(v) { const m = /^(other|otro):\s*(.+)$/i.exec(String(v || '').trim()); return m ? m[2].trim() : ''; }
+function ol_isOther(o) { return /^(other|otro)$/i.test(String(o).trim()); }
+function ol_pad(n) { return ('0' + String(n).trim()).slice(-2); }
+function ol_emps(s) { return s.employees.map(e => Object.assign({}, e)); }
+
+const OWNER_LOCAL = {
+  adminGetEmployees: function (s) { return ol_emps(s); },
+  adminGetQuestions: function (s) { return s.questions; },
+
+  adminWeek: function (s, startYmd) {
+    const start = ol_periodStart(ol_validYmd(startYmd) || s.today);
+    const end = ol_addDays(start, 6);
+    const emps = ol_emps(s).filter(e => e.role !== 'Owner');
+    const sums = {};
+    const seen = {};
+    s.entries.forEach(x => {
+      if (x.date < start || x.date > end) return;
+      const k = x.name.toLowerCase();
+      seen[k] = x.name;
+      sums[k + '|' + x.date] = (sums[k + '|' + x.date] || 0) + x.total;
+    });
+    const people = emps.map(e => ({ name: e.name, rate: e.rate, active: e.active }));
+    Object.keys(seen).forEach(k => {
+      if (!people.some(p => p.name.toLowerCase() === k)) people.push({ name: seen[k], rate: 0, active: false, unknown: true });
+    });
+    let totalHours = 0, totalPay = 0;
+    const rows = [];
+    people.forEach(p => {
+      const k = p.name.toLowerCase();
+      const days = [];
+      let tot = 0;
+      for (let i = 0; i < 7; i++) {
+        const v = ol_round2(sums[k + '|' + ol_addDays(start, i)] || 0);
+        days.push(v);
+        tot += v;
+      }
+      tot = ol_round2(tot);
+      if (!p.active && !tot) return;
+      const pay = ol_round2(tot * (p.rate || 0));
+      totalHours += tot;
+      totalPay += pay;
+      rows.push({ name: p.name, days: days, total: tot, rate: p.rate || 0, pay: pay, active: p.active, unknown: !!p.unknown });
+    });
+    return { start: start, end: end, payDate: ol_addDays(start, 14), today: s.today, rows: rows,
+      totalHours: ol_round2(totalHours), totalPay: ol_round2(totalPay) };
+  },
+
+  adminBreakdown: function (s, from, to, by, f) {
+    from = ol_validYmd(from) || '1900-01-01';
+    to = ol_validYmd(to) || '2999-12-31';
+    const name = String((f && f.name) || '').trim().toLowerCase();
+    const q = String((f && f.q) || '').trim().toLowerCase();
+    const groups = {};
+    let total = 0, count = 0;
+    s.entries.forEach(x => {
+      if (x.date < from || x.date > to) return;
+      if (name && x.name.toLowerCase() !== name) return;
+      if (q && (x.name + ' ' + x.cls + ' ' + Object.keys(x.answers).map(k => x.answers[k]).join(' ')).toLowerCase().indexOf(q) < 0) return;
+      const keys = by === 'employee' ? [x.name] : by === 'class' ? (x.cls ? [x.cls] : []) : ol_splitMulti(x.answers[by]);
+      if (!keys.length) keys.push('(blank)');
+      keys.forEach(key => {
+        const g = groups[key] || (groups[key] = { value: key, hours: 0, count: 0 });
+        g.hours += x.total;
+        g.count++;
+      });
+      total += x.total;
+      count++;
+    });
+    const list = Object.keys(groups).map(k => groups[k]);
+    list.forEach(g => { g.hours = ol_round2(g.hours); });
+    list.sort((a, b) => b.hours - a.hours);
+    return { groups: list, total: ol_round2(total), count: count };
+  },
+
+  adminEntries: function (s, f) {
+    f = f || {};
+    const from = ol_validYmd(f.from) || '1900-01-01';
+    const to = ol_validYmd(f.to) || '2999-12-31';
+    const name = String(f.name || '').trim().toLowerCase();
+    const q = String(f.q || '').trim().toLowerCase();
+    const list = s.entries.filter(x => {
+      if (x.date < from || x.date > to) return false;
+      if (name && x.name.toLowerCase() !== name) return false;
+      if (q) {
+        const hay = (x.name + ' ' + x.cls + ' ' + Object.keys(x.answers).map(k => x.answers[k]).join(' ')).toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+    list.sort((a, b) => (a.date === b.date ? b.row - a.row : (a.date < b.date ? 1 : -1)));
+    const limit = 400;
+    return {
+      entries: list.slice(0, limit).map(x => ({ id: x.id, name: x.name, date: x.date, hours: x.hours,
+        minutes: x.minutes, total: x.total, answers: x.answers, cls: x.cls })),
+      more: list.length > limit,
+      count: list.length,
+      totalHours: ol_round2(list.reduce((t, x) => t + x.total, 0))
+    };
+  },
+
+  adminBilling: function (s, from, to, cls) {
+    from = ol_validYmd(from) || '1900-01-01';
+    to = ol_validYmd(to) || '2999-12-31';
+    cls = String(cls || '');
+    return s.entries
+      .filter(x => x.date >= from && x.date <= to &&
+        (!cls || (cls === '(none)' ? !x.cls : x.cls === cls)))
+      .map(x => ({ date: x.date, name: x.name, total: x.total, answers: x.answers, cls: x.cls }));
+  },
+
+  adminMonthEnd: function (s, year) {
+    year = Math.floor(Number(year)) || Number(s.today.slice(0, 4));
+    const months = [(year - 1) + '-12'];
+    for (let m = 1; m <= 12; m++) months.push(year + '-' + ol_pad(m));
+    const col = {};
+    months.forEach((m, i) => { col[m] = i; });
+    const people = [], byName = {};
+    const add = (name, rate, active) => {
+      const p = { name: name, rate: rate || 0, active: active, hours: {} };
+      people.push(p);
+      byName[name.toLowerCase()] = p;
+      return p;
+    };
+    ol_emps(s).filter(e => e.role !== 'Owner').forEach(e => add(e.name, e.rate, e.active));
+    s.entries.forEach(x => {
+      const i = col[x.date.slice(0, 7)];
+      if (i === undefined) return;
+      const p = byName[x.name.toLowerCase()] || add(x.name, 0, false);
+      const c = s.classes.indexOf(x.cls) >= 0 ? x.cls : '';
+      const arr = p.hours[c] || (p.hours[c] = months.map(() => 0));
+      arr[i] += x.total;
+    });
+    people.forEach(p => Object.keys(p.hours).forEach(c => { p.hours[c] = p.hours[c].map(ol_round2); }));
+    return { year: year, months: months, today: s.today, classes: s.classes,
+      people: people.filter(p => p.active || Object.keys(p.hours).length) };
+  },
+
+  adminOtherAnswers: function (s) {
+    const qs = s.questions.filter(q => (q.type === 'select' || q.type === 'multi') && q.options.some(ol_isOther));
+    const groups = {};
+    s.entries.forEach(x => {
+      qs.forEach(q => {
+        ol_splitMulti(x.answers[q.id]).forEach(part => {
+          const t = ol_otherText(part);
+          if (!t) return;
+          const k = q.id + '|' + t.toLowerCase();
+          const g = groups[k] || (groups[k] = { qid: q.id, text: t, count: 0, hours: 0, names: [] });
+          g.count++;
+          g.hours += x.total;
+          if (g.names.indexOf(x.name) < 0) g.names.push(x.name);
+        });
+      });
+    });
+    const list = Object.keys(groups).map(k => groups[k]);
+    const dismissed = s.dismissed || {};
+    list.forEach(g => { g.hours = ol_round2(g.hours); g.dismissed = !!dismissed[g.qid + '|' + g.text.toLowerCase()]; });
+    list.sort((a, b) => b.count - a.count || a.text.localeCompare(b.text));
+    return list;
+  }
+};
+
+/* ----- Owner data: loaded once, kept in memory only (never saved on the device) ----- */
+const OWNER_WRITES = ['adminSaveEntry', 'adminDeleteEntry', 'adminSaveQuestion', 'adminPromoteOther', 'adminDismissOther',
+  'adminMoveQuestion', 'adminDeleteQuestion', 'adminSaveEmployee'];
+const OWN_SNAP = { data: null, at: 0, loading: null, stale: true, gen: 0, pending: [], summaryAt: 0 };
+
 function call(fn) {
+  const args = Array.prototype.slice.call(arguments, 1);
+  if (S.role === 'Owner' && OWNER_LOCAL[fn]) {
+    if (fn === 'adminWeek') keepWeeklySummaryFresh(args[1]);
+    return ownerSnapshot().then(s => JSON.parse(JSON.stringify(OWNER_LOCAL[fn].apply(null, [s].concat(args.slice(1))))));
+  }
+  const p = serverCall.apply(null, [fn].concat(args));
+  if (S.role === 'Owner' && OWNER_WRITES.indexOf(fn) >= 0) {
+    // A save: the next screen waits for fresh numbers from Google
+    OWN_SNAP.gen++;
+    OWN_SNAP.stale = true;
+    OWN_SNAP.pending.push(p);
+    const done = () => {
+      OWN_SNAP.pending = OWN_SNAP.pending.filter(x => x !== p);
+      OWN_SNAP.gen++;
+      OWN_SNAP.stale = true;
+      if (!OWN_SNAP.pending.length) loadOwnerSnapshot().catch(() => {});
+    };
+    p.then(done, done);
+  }
+  return p;
+}
+
+async function ownerSnapshot() {
+  while (OWN_SNAP.pending.length) { try { await Promise.all(OWN_SNAP.pending); } catch (e) {} }
+  if (OWN_SNAP.data && !OWN_SNAP.stale) return OWN_SNAP.data;
+  return loadOwnerSnapshot();
+}
+
+function loadOwnerSnapshot() {
+  if (OWN_SNAP.loading) return OWN_SNAP.loading;
+  const pin = S.pin, gen = OWN_SNAP.gen;
+  paintSnapStamp(true);
+  OWN_SNAP.loading = serverCall('apiOwnerSnapshot', pin).then(d => {
+    OWN_SNAP.loading = null;
+    if (S.pin !== pin) throw new Error('BAD_PIN');
+    OWN_SNAP.data = d;
+    OWN_SNAP.at = Date.now();
+    if (gen !== OWN_SNAP.gen) return loadOwnerSnapshot();   // something was saved meanwhile: get it again
+    OWN_SNAP.stale = false;
+    paintSnapStamp();
+    return d;
+  }, err => { OWN_SNAP.loading = null; paintSnapStamp(); throw err; });
+  return OWN_SNAP.loading;
+}
+
+function forgetOwnerData() {
+  OWN_SNAP.data = null; OWN_SNAP.at = 0; OWN_SNAP.stale = true; OWN_SNAP.gen++;
+}
+
+// Opening Week & payroll used to rebuild the "Weekly Summary" tab in the sheet. Keep doing that,
+// in the background and at most every 10 minutes, so the sheet stays current without the wait.
+function keepWeeklySummaryFresh(start) {
+  if (Date.now() - OWN_SNAP.summaryAt < 600000) return;
+  OWN_SNAP.summaryAt = Date.now();
+  serverCall('adminWeek', S.pin, start || '').catch(() => {});
+}
+
+function snapStampHTML(loading) {
+  if (loading || (!OWN_SNAP.data && OWN_SNAP.loading)) return '<span>⏳ Loading the latest hours…</span>';
+  if (!OWN_SNAP.at) return '';
+  const t = new Date(OWN_SNAP.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  return '<span>Updated ' + t + '</span><button class="linkbtn" onclick="refreshOwnerNow(this)">↻ Refresh</button>';
+}
+function paintSnapStamp(loading) { const el = $('snapline'); if (el) el.innerHTML = snapStampHTML(loading); }
+async function refreshOwnerNow(btn) {
+  if (btn) btn.disabled = true;
+  OWN_SNAP.stale = true;
+  try { await loadOwnerSnapshot(); ownerGo(OWN.tab || 'week'); }
+  catch (err) { const m = ownerErr(err); const el = $('snapline'); if (m && el) el.innerHTML = '<span class="err">' + esc(m) + '</span>'; }
+}
+
+// Quietly fetch new entries in the background so numbers stay current
+setInterval(() => {
+  if (S.role === 'Owner' && OWN_SNAP.data && !document.hidden && !OWN_SNAP.loading && Date.now() - OWN_SNAP.at > 120000) {
+    loadOwnerSnapshot().catch(() => {});   // the screens keep using the current copy until the new one arrives
+  }
+}, 30000);
+
+function serverCall(fn) {
   const args = Array.prototype.slice.call(arguments, 1);
   // text/plain keeps this a 'simple' request, so the browser doesn't need a CORS preflight
   return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -382,6 +640,8 @@ async function doLogin(savedPin) {
 }
 
 function logout() {
+  forgetOwnerData();
+  store('pc', null); PC = null;   // no one else's hours left on a shared phone
   store('pin', null);
   store('boot', null);
   S = { pin: '', name: '', role: '', questions: [] };
@@ -891,6 +1151,7 @@ async function ownerStart() {
 
 function ownerShell(tab, inner) {
   document.body.classList.add('owner');
+  OWN.tab = tab;
   app.innerHTML =
     (DEMO ? '<div class="demo">' + EN.demo + '</div>' : '') +
     '<header><div><div class="eyebrow">Owner</div><div class="hello">' + esc(S.name) + '</div></div>' +
@@ -898,6 +1159,7 @@ function ownerShell(tab, inner) {
     '<button class="logout" style="margin:0" onclick="logout()">Log out</button></div></header>' +
     '<nav class="tabs" aria-label="Owner sections">' + TABS.map(t =>
       '<button class="tab' + (t[0] === tab ? ' on' : '') + '" onclick="ownerGo(\'' + t[0] + '\')">' + t[1] + '</button>').join('') + '</nav>' +
+    '<div id="snapline" class="snapline">' + snapStampHTML() + '</div>' +
     '<div id="opane">' + inner + '</div>';
 }
 function pane(html) { $('opane').innerHTML = html; }
