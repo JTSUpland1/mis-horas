@@ -155,7 +155,7 @@ function normalizeQuestion(q, order) {
     options: (q.options || []).map(s => String(s).trim()).filter(Boolean), required: !!q.required, active: q.active !== false,
     order: order, column: str(q.column), who: (q.who || []).map(s => String(s).trim()).filter(Boolean),
     showIf: q.showIf && q.showIf.q ? { q: String(q.showIf.q), value: String(q.showIf.value) } : null,
-    classes: q.classes || {}, otherOpt: !!q.otherOpt, otherBox: q.otherBox !== false };
+    classes: q.classes || {}, otherOpt: !!q.otherOpt, otherBox: q.otherBox !== false, when: q.when === 'month' ? 'month' : '' };
 }
 function condMet(q, answers) {
   if (!q.showIf) return true;
@@ -186,12 +186,12 @@ async function cleanEntry(db, e, questions, strict) {
   const given = e.answers || {};
   questions.forEach(q => {
     if (!Object.prototype.hasOwnProperty.call(given, q.id)) {
-      if (strict && q.required && condMet(q, given)) throw new Error('MISSING_' + q.id);
+      if (strict && q.required && q.when !== 'month' && condMet(q, given)) throw new Error('MISSING_' + q.id);
       return;
     }
     let v = String(given[q.id] == null ? '' : given[q.id]).trim().slice(0, 1000);
     if (!condMet(q, given)) v = '';
-    else if (strict && q.required && !v) throw new Error('MISSING_' + q.id);
+    else if (strict && q.required && q.when !== 'month' && !v) throw new Error('MISSING_' + q.id);
     answers[q.id] = v;
   });
   return { date: date, hours: h, minutes: m, answers: answers };
@@ -257,6 +257,25 @@ async function owner(db, pin) {
 async function questionsFor(db, emp) {
   return (await db.questions(false)).filter(q => !q.who.length || q.who.some(n => sameName(n, emp.name)));
 }
+/** Months (yyyy-mm) in which this person already answered each "first entry of the month" question. */
+async function doneMonths(db, emp, qs) {
+  const out = {};
+  const month = qs.filter(q => q.when === 'month');
+  if (!month.length) return out;
+  month.forEach(q => { out[q.id] = []; });
+  (await db.entries()).forEach(x => {
+    if (!sameName(x.name, emp.name)) return;
+    month.forEach(q => { const m = x.date.slice(0, 7); if (x.answers[q.id] && out[q.id].indexOf(m) < 0) out[q.id].push(m); });
+  });
+  return out;
+}
+/** A required month question with no answer, when this person hasn't answered it yet that month. */
+async function checkMonthQuestions(db, emp, qs, rec) {
+  const need = qs.filter(q => q.when === 'month' && q.required && condMet(q, rec.answers) && !rec.answers[q.id]);
+  if (!need.length) return;
+  const done = await doneMonths(db, emp, need);
+  need.forEach(q => { if (done[q.id].indexOf(rec.date.slice(0, 7)) < 0) throw new Error('MISSING_' + q.id); });
+}
 function newPin(used, len) {
   const lo = Math.pow(10, len - 1), span = 9 * lo;
   let p;
@@ -271,14 +290,20 @@ async function apiPing() { return { time: new Date().toISOString() }; }
 
 async function login(db, pin) {
   const emp = await auth(db, pin);
-  return { name: emp.name, role: emp.role, questions: emp.role === 'Owner' ? await db.questions(true) : await questionsFor(db, emp) };
+  if (emp.role === 'Owner') return { name: emp.name, role: emp.role, questions: await db.questions(true) };
+  const qs = await questionsFor(db, emp);
+  const done = await doneMonths(db, emp, qs);
+  qs.forEach(q => { if (q.when === 'month') q.doneMonths = done[q.id]; });
+  return { name: emp.name, role: emp.role, questions: qs };
 }
 
 async function submitEntry(db, pin, e) {
   const emp = await auth(db, pin);
   e = e || {};
-  const rec = await cleanEntry(db, e, await questionsFor(db, emp), true);
+  const qs = await questionsFor(db, emp);
+  const rec = await cleanEntry(db, e, qs, true);
   rec.name = emp.name;
+  await checkMonthQuestions(db, emp, qs, rec);
   const start = periodStart(rec.date), end = addDays(start, 6);
   const mine = (await db.entries()).filter(x => sameName(x.name, emp.name) && x.date >= start && x.date <= end);
   checkDayLimit(mine.filter(x => x.date === rec.date), rec);
@@ -296,13 +321,15 @@ async function apiSubmitQueued(db, pin, e, token) {
   const emp = await auth(db, pin);
   e = e || {};
   token = String(token || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 64);
-  const rec = await cleanEntry(db, e, await questionsFor(db, emp), true);
+  const qs = await questionsFor(db, emp);
+  const rec = await cleanEntry(db, e, qs, true);
   rec.name = emp.name;
   const all = await db.entries();
   if (token) {
     const prev = all.find(x => x.id === token);
     if (prev) return { saved: false, already: true, start: periodStart(prev.date) };
   }
+  await checkMonthQuestions(db, emp, qs, rec);
   const start = periodStart(rec.date), end = addDays(start, 6);
   const mine = all.filter(x => sameName(x.name, emp.name) && x.date >= start && x.date <= end);
   checkDayLimit(mine.filter(x => x.date === rec.date), rec);
@@ -657,7 +684,7 @@ async function adminSaveQuestion(db, pin, q) {
   Object.assign(target, { label: label, labelEn: labelEn, type: type,
     options: (type === 'select' || type === 'multi') ? options : [],
     required: !!q.required, active: q.active !== false, who: who, showIf: showIf, classes: classes,
-    otherOpt: !!q.otherOpt || q.otherBox === false, otherBox: q.otherBox !== false });
+    otherOpt: !!q.otherOpt || q.otherBox === false, otherBox: q.otherBox !== false, when: q.when === 'month' ? 'month' : '' });
   await db.writeQuestions(all);
   await recodeClasses(db);
   return db.questions(true);

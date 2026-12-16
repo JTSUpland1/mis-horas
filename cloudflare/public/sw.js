@@ -1,7 +1,7 @@
 // Offline cache for Mis Horas: the app opens instantly, even without signal.
 // Only this site's own files are cached; saves to Google are never cached.
 // Bump VERSION when publishing an update so phones pick it up on their next open.
-const VERSION = 'mishoras-cf-2026-12-14a';
+const VERSION = 'mishoras-cf-2026-12-16a';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

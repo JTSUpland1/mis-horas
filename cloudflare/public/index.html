@@ -771,7 +771,22 @@ function fieldValue(q) {
 }
 
  
+// "First entry of each month" questions: ask only if this person hasn't answered it yet for that month
+function monthDue(q) {
+  if (q.when !== 'month' || S.role === 'Owner') return true;
+  const d = ($('f_date') && $('f_date').value) || today;
+  return (q.doneMonths || []).indexOf(d.slice(0, 7)) < 0;
+}
+function markMonthDone(rec) {
+  let changed = false;
+  S.questions.forEach(q => {
+    const m = rec.date.slice(0, 7);
+    if (q.when === 'month' && rec.answers[q.id] && (q.doneMonths || []).indexOf(m) < 0) { q.doneMonths = (q.doneMonths || []).concat([m]); changed = true; }
+  });
+  if (changed && recall('boot')) store('boot', JSON.stringify({ name: S.name, role: S.role, questions: S.questions }));
+}
 function condMet(q, answers) {
+  if (!monthDue(q)) return false;
   if (!q.showIf) return true;
   const v = answers[q.showIf.q] || '';
   return v === q.showIf.value || splitMulti(v).indexOf(q.showIf.value) >= 0;
@@ -787,7 +802,7 @@ function applyConditions(questions) {
 }
 function wireConditions(questions) {
   syncOther();
-  if (!questions.some(q => q.showIf)) return;
+  if (!questions.some(q => q.showIf || q.when === 'month')) return;
   const box = $('f_form');
   box.addEventListener('change', () => applyConditions(questions));
   applyConditions(questions);
@@ -815,7 +830,7 @@ function readEntryForm(questions, lng, X) {
     const shown = condMet(q, all);
     const v = shown ? all[q.id] : '';
     rec.answers[q.id] = v;
-    if (shown && q.required && !v) missing.push(qLabel(q, lng));
+    if (shown && q.required && !v && !(q.when === 'month' && S.role === 'Owner')) missing.push(qLabel(q, lng));
   });
   if (missing.length) return { rec: rec, problem: X.errRequired + missing.join(', ') };
   const needOther = questions.filter(q => !q.otherOpt && $('wrap_' + q.id) && condMet(q, all) && otherSelected(q) && !otherText(q)).map(q => qLabel(q, lng));
@@ -953,6 +968,7 @@ async function send(confirmDup) {
   const item = { token: newToken(), pin: S.pin, name: S.name, at: Date.now(),
                  rec: Object.assign({}, rec, { confirmDup: true }) };
   qSave(QKEY, qGet(QKEY).concat([item]));
+  markMonthDone(rec);
   const weekTotal = (p ? Number(p.total || 0) : 0) + queuedHours(start, p);
   showDone(rec, { total: weekTotal, start: start });
   flushQueue();
@@ -1882,7 +1898,7 @@ function renderQuestions() {
       '<div class="qrow"><div class="qmain"><b>' + esc(q.label || q.labelEn) + '</b>' +
         (q.label && q.labelEn ? ' <span class="muted">/ ' + esc(q.labelEn) + '</span>' : '') +
         (q.active ? '' : '<span class="pill off">Hidden</span>') +
-        '<div class="qmeta">' + TYPE_NAMES[q.type] + ' · ' + (q.required ? 'Required' : 'Optional') +
+        '<div class="qmeta">' + TYPE_NAMES[q.type] + ' · ' + (q.required ? 'Required' : 'Optional') + (q.when === 'month' ? ' · <b>First entry of each month</b>' : '') +
         (HAS_CHOICES(q.type) ? ' · ' + q.options.length + ' choices: ' + esc(q.options.slice(0, 4).join(', ')) + (q.options.length > 4 ? '…' : '') : '') +
         (Object.keys(q.classes || {}).length ? ' · ' + Object.keys(q.classes).length + ' coded to a Class' : '') + '</div>' +
         '<div class="qmeta">' + (q.who && q.who.length ? '<b>Only:</b> ' + esc(q.who.join(', ')) : 'Everyone') +
@@ -1932,6 +1948,10 @@ function editQuestion(id) {
         OWN.questions.filter(p => p.id !== id && (HAS_CHOICES(p.type) || p.type === 'yesno')).map(p =>
           '<option value="' + esc(p.id) + '"' + (q.showIf && q.showIf.q === p.id ? ' selected' : '') + '>' + esc(qLabel(p, 'en')) + '</option>').join('') + '</select>' +
       '<div id="qe_condvalbox" hidden><label for="qe_condval">…the answer includes</label><select id="qe_condval"></select></div>' +
+      '<label for="qe_when">How often to ask</label><select id="qe_when">' +
+        '<option value=""' + (q.when === 'month' ? '' : ' selected') + '>Every entry</option>' +
+        '<option value="month"' + (q.when === 'month' ? ' selected' : '') + '>Only their first entry of each month</option></select>' +
+      '<p class="note" style="margin:4px 0 0">"First entry of each month" shows up the first time they log hours dated in a new month (for example, a month-end count), then not again until the next month.</p>' +
       '<label class="check-row"><input type="checkbox" id="qe_req"' + (q.required ? ' checked' : '') + '> Required</label>' +
       '<label class="check-row"><input type="checkbox" id="qe_active"' + (q.active ? ' checked' : '') + '> Show on the form</label>' +
       '<div id="f_msg"></div>' +
@@ -1995,7 +2015,8 @@ async function saveQuestion(id) {
     showIf: $('qe_cond').value ? { q: $('qe_cond').value, value: $('qe_condval').value } : null,
     classes: {},
     otherOpt: $('qe_othermode').value !== 'type',
-    otherBox: $('qe_othermode').value !== 'none'
+    otherBox: $('qe_othermode').value !== 'none',
+    when: $('qe_when').value
   };
   if ($('qe_usecls').checked) $('qe_clslist').querySelectorAll('select[data-c]').forEach(s => { if (s.value) q.classes[s.getAttribute('data-c')] = s.value; });
   if ($('qe_whomode').value === 'some' && !q.who.length) return formMsg('<div class="err">Pick at least one person, or choose Everyone.</div>');
