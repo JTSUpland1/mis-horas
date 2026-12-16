@@ -9,7 +9,7 @@
  */
 
 const CLASSES = ['Farm', 'Land Services', 'Horse'];
-const Q_TYPES = ['select', 'multi', 'text', 'long', 'yesno'];
+const Q_TYPES = ['select', 'multi', 'text', 'number', 'long', 'yesno'];
 const MAX_DAY_HOURS = 12;
 const DEFAULT_TZ = 'America/Chicago';
 
@@ -190,6 +190,7 @@ async function cleanEntry(db, e, questions, strict) {
       return;
     }
     let v = String(given[q.id] == null ? '' : given[q.id]).trim().slice(0, 1000);
+    if (q.type === 'number' && v && !/^\d+(\.\d+)?$/.test(v)) v = '';   // numbers only
     if (!condMet(q, given)) v = '';
     else if (strict && q.required && q.when !== 'month' && !v) throw new Error('MISSING_' + q.id);
     answers[q.id] = v;

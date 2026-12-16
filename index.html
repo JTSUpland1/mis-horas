@@ -753,6 +753,7 @@ function fieldHTML(q, val, lng, X) {
       '<option value="Yes"' + (val === 'Yes' ? ' selected' : '') + '>' + X.yes + '</option>' +
       '<option value="No"' + (val === 'No' ? ' selected' : '') + '>' + X.no + '</option></select>';
   } else if (q.type === 'long') ctl = '<textarea id="' + id + '">' + esc(val) + '</textarea>';
+  else if (q.type === 'number') ctl = '<input id="' + id + '" type="number" inputmode="decimal" min="0" step="any" autocomplete="off" value="' + esc(val) + '">';
   else ctl = '<input id="' + id + '" autocomplete="off" value="' + esc(val) + '">';
   if (hasOther && q.otherBox !== false) ctl += '<input class="other-in" id="o_' + q.id + '" data-other-for="' + q.id + '" autocomplete="off" placeholder="' + esc(q.otherOpt ? X.otherPhOpt : X.otherPh) + '" value="' + esc(otherVal) + '"' + (otherVal ? '' : ' hidden') + '>';
   return '<div class="qf" id="wrap_' + q.id + '">' + lab + ctl + '</div>';
@@ -1152,7 +1153,7 @@ function renderHours(p) {
 
  
 const TABS = [['week', 'Week & payroll'], ['billing', 'Billing'], ['month', 'Month-end'], ['entries', 'Entries & reports'], ['other', '"Other" answers'], ['questions', 'Questions'], ['team', 'Team']];
-const TYPE_NAMES = { select: 'Dropdown (pick one)', multi: 'Checkboxes (pick several)', text: 'Short answer', long: 'Paragraph', yesno: 'Yes / No' };
+const TYPE_NAMES = { select: 'Dropdown (pick one)', multi: 'Checkboxes (pick several)', text: 'Short answer', number: 'Number', long: 'Paragraph', yesno: 'Yes / No' };
 const HAS_CHOICES = t => t === 'select' || t === 'multi';
 
 async function ownerStart() {
